@@ -1,8 +1,13 @@
 package com.xishi.helper.service;
 
+import com.xishi.helper.entity.AgentTrace;
+import com.xishi.helper.repository.AgentTraceRepository;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class AiService {
@@ -12,12 +17,14 @@ public class AiService {
 
     private final OpenAiChatModel openAiChatModel;
     private final ChatClient chatClient;
+    private final AgentTraceRepository agentTraceRepository;
 
-    public AiService(OpenAiChatModel openAiChatModel, ChatClient.Builder chatClientBuilder, TaskService taskService, GameService gameService) {
+    public AiService(OpenAiChatModel openAiChatModel, ChatClient.Builder chatClientBuilder, TaskService taskService, GameService gameService, AgentTraceRepository agentTraceRepository) {
         this.openAiChatModel = openAiChatModel;
         this.chatClient = chatClientBuilder
                 .defaultTools(taskService, gameService)
                 .build();
+        this.agentTraceRepository = agentTraceRepository;
     }
 
     public String chat(String message) {
@@ -25,11 +32,27 @@ public class AiService {
     }
 
     public String agent(String message, String role) {
-        return chatClient.prompt()
+        long start = System.currentTimeMillis();
+        String response = chatClient.prompt()
                 .system(personaFor(role))
                 .user(message)
                 .call()
                 .content();
+        long latencyMs = System.currentTimeMillis() - start;
+
+        AgentTrace trace = new AgentTrace();
+        trace.setUserRole(role);
+        trace.setUserMessage(message);
+        trace.setAiResponse(response);
+        trace.setLatencyMs(latencyMs);
+        trace.setCreatedAt(LocalDateTime.now());
+        agentTraceRepository.save(trace);
+
+        return response;
+    }
+
+    public List<AgentTrace> getRecentTraces() {
+        return agentTraceRepository.findTop20ByOrderByIdDesc();
     }
 
     private String personaFor(String role) {
