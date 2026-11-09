@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+    <title>囍事帮 - 聊天</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="chat-body">
+    <header class="chat-header">
+        <a class="back-btn" href="/">返回首页</a>
+        <span class="role-label" id="role-label">宾客</span>
+    </header>
+
+    <main class="chat-messages" id="chat-messages">
+        <div class="msg msg-ai">
+            <div class="bubble">您好，我是囍事帮，请问有什么可以帮您？</div>
+        </div>
+    </main>
+
+    <footer class="chat-input-bar">
+        <input type="text" id="message-input" class="chat-input" placeholder="请输入您的问题...">
+        <button id="send-btn" class="send-btn">发送</button>
+    </footer>
+
+    <script src="/chat.js"></script>
+</body>
+</html>
