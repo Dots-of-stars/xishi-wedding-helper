@@ -13,9 +13,11 @@ public class AiService {
     private final OpenAiChatModel openAiChatModel;
     private final ChatClient chatClient;
 
-    public AiService(OpenAiChatModel openAiChatModel, ChatClient.Builder chatClientBuilder, TaskService taskService) {
+    public AiService(OpenAiChatModel openAiChatModel, ChatClient.Builder chatClientBuilder, TaskService taskService, GameService gameService) {
         this.openAiChatModel = openAiChatModel;
-        this.chatClient = chatClientBuilder.defaultTools(taskService).build();
+        this.chatClient = chatClientBuilder
+                .defaultTools(taskService, gameService)
+                .build();
     }
 
     public String chat(String message) {
