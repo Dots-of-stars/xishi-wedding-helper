@@ -20,4 +20,9 @@ public class AiController {
     public String chat(@RequestParam String message) {
         return aiService.chat(message);
     }
+
+    @GetMapping("/agent")
+    public String agent(@RequestParam String message) {
+        return aiService.agent(message);
+    }
 }
