@@ -22,7 +22,8 @@ public class AiController {
     }
 
     @GetMapping("/agent")
-    public String agent(@RequestParam String message) {
-        return aiService.agent(message);
+    public String agent(@RequestParam String message,
+                        @RequestParam(defaultValue = "GUEST") String role) {
+        return aiService.agent(message, role);
     }
 }
