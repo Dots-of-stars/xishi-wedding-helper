@@ -3,8 +3,10 @@ package com.xishi.helper.service;
 import com.xishi.helper.entity.AgentTrace;
 import com.xishi.helper.repository.AgentTraceRepository;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,31 +17,45 @@ public class AiService {
     private static final String BASE_PERSONA =
             "你是“囍事帮”智能体，服务于农村婚礼家庭。必须使用中文，说话要接地气，符合农村操办喜事的实际场景。";
 
-    private final OpenAiChatModel openAiChatModel;
     private final ChatClient chatClient;
     private final AgentTraceRepository agentTraceRepository;
 
-    public AiService(OpenAiChatModel openAiChatModel, ChatClient.Builder chatClientBuilder, TaskService taskService, GameService gameService, AgentTraceRepository agentTraceRepository) {
-        this.openAiChatModel = openAiChatModel;
+    public AiService(ChatClient.Builder chatClientBuilder, TaskService taskService, GameService gameService, AgentTraceRepository agentTraceRepository) {
+        // 工具注册在 ChatClient 上，call/stream 两种方式都会经过同一套 Tool Calling 流程。
         this.chatClient = chatClientBuilder
                 .defaultTools(taskService, gameService)
                 .build();
         this.agentTraceRepository = agentTraceRepository;
     }
 
-    public String chat(String message) {
-        return openAiChatModel.call(message);
+    public Flux<String> chat(String message) {
+        return chatClient.prompt()
+                .user(message)
+                .stream()
+                .content();
     }
 
-    public String agent(String message, String role) {
-        long start = System.currentTimeMillis();
-        String response = chatClient.prompt()
+    public Flux<String> agent(String message, String role) {
+        return Flux.defer(() -> {
+            long start = System.currentTimeMillis();
+            StringBuffer responseBuffer = new StringBuffer();
+
+            Flux<String> tokenStream = chatClient.prompt()
                 .system(personaFor(role))
                 .user(message)
-                .call()
+                .stream()
                 .content();
-        long latencyMs = System.currentTimeMillis() - start;
 
+            return tokenStream
+                    .doOnNext(responseBuffer::append)
+                    .concatWith(Mono.defer(() -> {
+                        saveTrace(role, message, responseBuffer.toString(), System.currentTimeMillis() - start);
+                        return Mono.<String>empty();
+                    }).subscribeOn(Schedulers.boundedElastic()));
+        });
+    }
+
+    private void saveTrace(String role, String message, String response, long latencyMs) {
         AgentTrace trace = new AgentTrace();
         trace.setUserRole(role);
         trace.setUserMessage(message);
@@ -47,8 +63,6 @@ public class AiService {
         trace.setLatencyMs(latencyMs);
         trace.setCreatedAt(LocalDateTime.now());
         agentTraceRepository.save(trace);
-
-        return response;
     }
 
     public List<AgentTrace> getRecentTraces() {

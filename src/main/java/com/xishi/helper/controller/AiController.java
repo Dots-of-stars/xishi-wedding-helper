@@ -2,10 +2,12 @@ package com.xishi.helper.controller;
 
 import com.xishi.helper.entity.AgentTrace;
 import com.xishi.helper.service.AiService;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
 
@@ -19,14 +21,23 @@ public class AiController {
         this.aiService = aiService;
     }
 
-    @GetMapping("/chat")
-    public String chat(@RequestParam String message) {
+    @GetMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> chat(@RequestParam String message) {
         return aiService.chat(message);
     }
 
-    @GetMapping("/agent")
-    public String agent(@RequestParam String message,
-                        @RequestParam(defaultValue = "GUEST") String role) {
+    /**
+     * 保留原路径作为流式响应别名，避免已有调用方突然失去接口。
+     */
+    @GetMapping(value = "/agent", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> agent(@RequestParam String message,
+                              @RequestParam(defaultValue = "GUEST") String role) {
+        return aiService.agent(message, role);
+    }
+
+    @GetMapping(value = "/agent/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> agentStream(@RequestParam String message,
+                                    @RequestParam(defaultValue = "GUEST") String role) {
         return aiService.agent(message, role);
     }
 

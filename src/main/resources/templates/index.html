@@ -25,6 +25,30 @@
         </div>
     </main>
 
+    <dialog class="login-dialog" id="login-dialog">
+        <form class="login-card" id="login-form">
+            <button class="dialog-close" id="login-close" type="button" aria-label="关闭">×</button>
+            <div class="login-icon">🔐</div>
+            <p class="login-eyebrow">家庭成员账号</p>
+            <h2><span id="login-role-name">家庭成员</span>登录</h2>
+            <p class="login-description">请输入预置账号密码进入专属工作台</p>
+
+            <label class="password-label" for="login-password">登录密码</label>
+            <input
+                class="password-input"
+                id="login-password"
+                name="password"
+                type="password"
+                inputmode="numeric"
+                autocomplete="current-password"
+                placeholder="请输入 6 位密码"
+                maxlength="32">
+            <p class="login-error" id="login-error" role="alert"></p>
+
+            <button class="login-submit" id="login-submit" type="submit">进入工作台</button>
+        </form>
+    </dialog>
+
     <script src="/app.js"></script>
 </body>
 </html>

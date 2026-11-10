@@ -3,24 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
-    <title>囍事帮 - 聊天</title>
+    <title>囍事帮 - 工作台</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body class="chat-body">
     <header class="chat-header">
         <a class="back-btn" href="/">返回首页</a>
-        <span class="role-label" id="role-label">宾客</span>
+        <div class="chat-heading">
+            <h1 class="workspace-title" id="workspace-title">囍事帮智能助手</h1>
+            <span class="role-label" id="role-label">宾客</span>
+        </div>
     </header>
 
-    <main class="chat-messages" id="chat-messages">
-        <div class="msg msg-ai">
-            <div class="bubble">您好，我是囍事帮，请问有什么可以帮您？</div>
-        </div>
+    <main class="workspace" id="workspace">
+        <section class="dashboard" id="newlywed-dashboard" hidden>
+            <div class="dashboard-welcome">
+                <span class="dashboard-eyebrow">WEDDING OVERVIEW</span>
+                <h2>今天的喜事，一切都在掌握中</h2>
+                <p>全局任务和总管汇报集中在这里，安心做最幸福的新人。</p>
+            </div>
+
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>🔍 全局任务仪表盘</h3>
+                        <p>所有筹备事项的实时进度</p>
+                    </div>
+                    <button class="ghost-btn" id="newlywed-refresh" type="button">刷新任务</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span>全部任务</span>
+                        <strong id="stat-total">--</strong>
+                    </div>
+                    <div class="stat-card stat-pending">
+                        <span>待处理</span>
+                        <strong id="stat-pending">--</strong>
+                    </div>
+                    <div class="stat-card stat-done">
+                        <span>已完成</span>
+                        <strong id="stat-done">--</strong>
+                    </div>
+                </div>
+
+                <div class="panel-state" id="newlywed-task-state">正在加载任务...</div>
+                <div class="task-list" id="newlywed-task-list"></div>
+            </section>
+
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>📣 总管汇报</h3>
+                        <p>查看总管智能体最近处理的安排</p>
+                    </div>
+                    <button class="ghost-btn" id="report-refresh" type="button">刷新汇报</button>
+                </div>
+                <div class="panel-state" id="report-state">正在加载汇报...</div>
+                <div class="report-list" id="host-report-list"></div>
+            </section>
+        </section>
+
+        <section class="dashboard sibling-dashboard" id="sibling-dashboard" hidden>
+            <div class="dashboard-welcome sibling-welcome">
+                <span class="dashboard-eyebrow">TASK RUNNER</span>
+                <h2>待办交给我，妥妥的！</h2>
+                <p>这里优先展示全家待处理事项，完成一件就轻松一件。</p>
+            </div>
+
+            <section class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>🏃 待办任务</h3>
+                        <p>先做最紧急的事，完成后直接点“标记完成”</p>
+                    </div>
+                    <button class="ghost-btn" id="sibling-refresh" type="button">刷新待办</button>
+                </div>
+
+                <div class="stats-grid sibling-stats">
+                    <div class="stat-card">
+                        <span>全部任务</span>
+                        <strong id="sibling-total">--</strong>
+                    </div>
+                    <div class="stat-card stat-pending">
+                        <span>等我处理</span>
+                        <strong id="sibling-pending">--</strong>
+                    </div>
+                    <div class="stat-card stat-done">
+                        <span>已经完成</span>
+                        <strong id="sibling-done">--</strong>
+                    </div>
+                </div>
+
+                <div class="panel-state" id="sibling-task-state">正在加载待办...</div>
+                <div class="task-list" id="sibling-task-list"></div>
+            </section>
+        </section>
+
+        <section class="chat-panel" id="chat-panel">
+            <div class="chat-messages" id="chat-messages">
+                <div class="msg msg-ai">
+                    <div class="bubble">您好，我是囍事帮，请问有什么可以帮您？</div>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <footer class="chat-input-bar">
+    <footer class="chat-input-bar" id="chat-input-bar">
         <input type="text" id="message-input" class="chat-input" placeholder="请输入您的问题...">
-        <button id="send-btn" class="send-btn">发送</button>
+        <button id="send-btn" class="send-btn" type="button">发送</button>
     </footer>
 
     <script src="/chat.js"></script>

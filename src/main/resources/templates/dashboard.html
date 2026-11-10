@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>囍事帮管理系统</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="admin-body">
+    <aside class="admin-sidebar" id="admin-sidebar">
+        <a class="sidebar-brand" href="/dashboard">
+            <span class="brand-mark">囍</span>
+            <span class="brand-copy">
+                <strong>囍事帮管理系统</strong>
+                <small>WEDDING OPERATIONS</small>
+            </span>
+        </a>
+
+        <div class="sidebar-user">
+            <span class="user-avatar" id="sidebar-avatar">🙋</span>
+            <div class="user-copy">
+                <strong id="sidebar-role">访客</strong>
+                <span>当前工作身份</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="主导航">
+            <p class="nav-section-title">工作台</p>
+            <button class="nav-item is-active" id="nav-tasks" data-view="tasks" type="button">
+                <span class="nav-icon">📋</span>
+                <span>任务管理</span>
+            </button>
+            <button class="nav-item" id="nav-games" data-view="games" type="button">
+                <span class="nav-icon">🎮</span>
+                <span>游戏中心</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a class="sidebar-home-link" href="/">切换身份</a>
+            <p>让每一件喜事都井井有条</p>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="打开导航">☰</button>
+            <div class="topbar-title">
+                <p>囍事帮 / <span id="breadcrumb-current">任务管理</span></p>
+                <h1 id="page-title">任务管理</h1>
+            </div>
+            <div class="topbar-role">
+                <span id="topbar-avatar">🙋</span>
+                <strong id="topbar-role">访客</strong>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <section class="admin-page" id="view-tasks">
+                <div class="page-intro">
+                    <div>
+                        <span class="page-kicker">TASK BOARD</span>
+                        <h2>婚礼筹备任务</h2>
+                        <p>集中查看所有任务进度，重要事项一目了然。</p>
+                    </div>
+                    <button class="primary-action" id="refresh-tasks" type="button">刷新任务</button>
+                </div>
+
+                <div class="overview-grid">
+                    <article class="overview-card">
+                        <span class="overview-icon">📋</span>
+                        <div>
+                            <span>全部任务</span>
+                            <strong id="task-total">--</strong>
+                        </div>
+                    </article>
+                    <article class="overview-card overview-pending">
+                        <span class="overview-icon">⏳</span>
+                        <div>
+                            <span>待处理</span>
+                            <strong id="task-pending">--</strong>
+                        </div>
+                    </article>
+                    <article class="overview-card overview-done">
+                        <span class="overview-icon">✅</span>
+                        <div>
+                            <span>已完成</span>
+                            <strong id="task-done">--</strong>
+                        </div>
+                    </article>
+                </div>
+
+                <section class="content-card">
+                    <div class="content-card-header">
+                        <div>
+                            <h3>任务列表</h3>
+                            <p>查看负责人、状态和创建时间</p>
+                        </div>
+                        <div class="task-filters" role="group" aria-label="任务筛选">
+                            <button class="filter-btn is-active" data-filter="ALL" type="button">全部</button>
+                            <button class="filter-btn" data-filter="TODO" type="button">待处理</button>
+                            <button class="filter-btn" data-filter="DONE" type="button">已完成</button>
+                        </div>
+                    </div>
+
+                    <div class="task-state" id="task-state">正在加载任务...</div>
+                    <div class="admin-task-list" id="admin-task-list"></div>
+                </section>
+            </section>
+
+            <section class="admin-page" id="view-games" hidden>
+                <div class="page-intro game-intro">
+                    <div>
+                        <span class="page-kicker">GAME CENTER</span>
+                        <h2>婚礼游戏中心</h2>
+                        <p>推荐热闹、安全又有参与感的婚礼互动游戏。</p>
+                    </div>
+                    <span class="coming-badge">即将上线</span>
+                </div>
+
+                <div class="game-grid">
+                    <article class="game-card">
+                        <span class="game-emoji">🎵</span>
+                        <h3>猜歌名</h3>
+                        <p>老少皆宜的暖场游戏，用熟悉的旋律带动全场气氛。</p>
+                        <span class="game-tag">破冰 · 适老</span>
+                    </article>
+                    <article class="game-card">
+                        <span class="game-emoji">🎈</span>
+                        <h3>夹气球</h3>
+                        <p>两人一组协作完成挑战，节奏轻快，适合亲友互动。</p>
+                        <span class="game-tag">协作 · 热闹</span>
+                    </article>
+                    <article class="game-card">
+                        <span class="game-emoji">🎯</span>
+                        <h3>投壶</h3>
+                        <p>传统礼仪小游戏，参与门槛低，长辈和孩子都能玩。</p>
+                        <span class="game-tag">传统 · 全年龄</span>
+                    </article>
+                </div>
+
+                <div class="game-placeholder">
+                    <span>🛠️</span>
+                    <div>
+                        <h3>游戏推荐功能正在开发</h3>
+                        <p>后续将根据参与人数、长辈情况和游戏标签生成更精准的推荐。</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <button class="ai-fab" id="ai-fab" type="button" aria-label="打开智能助手" aria-controls="ai-drawer" aria-expanded="false">
+        <span class="fab-robot">🤖</span>
+        <span class="fab-ping"></span>
+    </button>
+
+    <div class="ai-backdrop" id="ai-backdrop"></div>
+
+    <aside class="ai-drawer" id="ai-drawer" aria-hidden="true" aria-label="智能助手">
+        <header class="ai-drawer-header">
+            <div class="ai-avatar">🤖</div>
+            <div>
+                <h2>囍事帮智能助手</h2>
+                <p><span id="ai-role-label">访客</span> · 随时为你出主意</p>
+            </div>
+            <button class="drawer-close" id="drawer-close" type="button" aria-label="关闭智能助手">×</button>
+        </header>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="msg msg-ai">
+                <div class="bubble">您好，我是囍事帮智能助手。任务安排、婚礼流程或游戏推荐，都可以问我。</div>
+            </div>
+        </div>
+
+        <footer class="chat-input-bar ai-input-bar">
+            <input type="text" id="message-input" class="chat-input" placeholder="问问我婚礼上的事...">
+            <button id="send-btn" class="send-btn" type="button">发送</button>
+        </footer>
+    </aside>
+
+    <script src="/chat.js"></script>
+</body>
+</html>
