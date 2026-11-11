@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#8e0000">
+    <title>囍事帮 · 新春欢乐</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="welcome-body">
+    <div class="welcome-grain" aria-hidden="true"></div>
+    <div class="welcome-orbit welcome-orbit-one" aria-hidden="true"></div>
+    <div class="welcome-orbit welcome-orbit-two" aria-hidden="true"></div>
+
+    <main class="welcome-shell">
+        <header class="welcome-header">
+            <span class="welcome-seal">囍</span>
+            <p class="welcome-eyebrow">XISHI WEDDING · SPRING JOY</p>
+            <h1 class="welcome-title">囍事帮 <span>·</span> 迎春</h1>
+            <div class="welcome-divider" aria-hidden="true">
+                <span></span>
+                <i></i>
+                <span></span>
+            </div>
+        </header>
+
+        <section class="welcome-center" aria-label="进入囍事帮">
+            <div class="joy-halo" aria-hidden="true"></div>
+            <a class="joy-gate" id="joy-gate" href="/select-role" aria-label="新春欢乐，进入角色选择">
+                <span class="joy-character">新</span>
+                <span class="joy-character">春</span>
+                <span class="joy-character">欢</span>
+                <span class="joy-character">乐</span>
+                <span class="joy-shine" aria-hidden="true"></span>
+            </a>
+            <p class="welcome-enter-hint">轻触开启 · 共赴良辰</p>
+        </section>
+
+        <footer class="welcome-footer">
+            <span class="footer-line"></span>
+            <p>一岁一礼 · 一寸欢喜</p>
+            <span class="footer-line"></span>
+        </footer>
+    </main>
+
+    <button
+        class="welcome-ai-fab"
+        id="welcome-ai-fab"
+        type="button"
+        aria-label="打开迎宾小助手"
+        aria-controls="welcome-chat-panel"
+        aria-expanded="false">
+        <span class="welcome-fab-glow" aria-hidden="true"></span>
+        <svg class="welcome-fab-svg" viewBox="0 0 76 78" role="img" aria-label="戴金冠的红色福袋助手">
+            <defs>
+                <linearGradient id="bagRed" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ef4a45"/>
+                    <stop offset="55%" stop-color="#c91f29"/>
+                    <stop offset="100%" stop-color="#8b0711"/>
+                </linearGradient>
+                <linearGradient id="bagGold" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff2b6"/>
+                    <stop offset="100%" stop-color="#d29620"/>
+                </linearGradient>
+            </defs>
+            <path d="M24 18Q25 9 38 9q13 0 14 9" fill="#8e0712" stroke="#efc75d" stroke-width="2"/>
+            <path d="M22 24Q10 35 10 55q0 15 28 15t28-15Q66 35 54 24Z" fill="url(#bagRed)" stroke="#f0c75e" stroke-width="2"/>
+            <path d="m24 18 7 8-8 7-7-8Zm28 0-7 8 8 7 7-8Z" fill="url(#bagGold)"/>
+            <path d="M25 26q13 8 26 0" fill="none" stroke="#ffd76a" stroke-width="2" stroke-linecap="round"/>
+            <path d="m30 15 3-10 5 7 5-7 3 10Z" fill="url(#bagGold)" stroke="#9e6812" stroke-width="1"/>
+            <circle cx="28.5" cy="43" r="3.3" fill="#fff9df"/>
+            <circle cx="47.5" cy="43" r="3.3" fill="#fff9df"/>
+            <circle cx="29" cy="43" r="1.4" fill="#3b1111"/>
+            <circle cx="48" cy="43" r="1.4" fill="#3b1111"/>
+            <path d="M34 52q4 4 8 0" fill="none" stroke="#7d1015" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="22" cy="49" rx="4" ry="2.3" fill="#f47e78" opacity="0.55"/>
+            <ellipse cx="54" cy="49" rx="4" ry="2.3" fill="#f47e78" opacity="0.55"/>
+            <path d="M38 56v7" stroke="#ffd76a" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="38" cy="65" r="3" fill="#ffd76a"/>
+        </svg>
+        <span class="welcome-fab-label">迎宾小助手</span>
+    </button>
+
+    <aside
+        class="welcome-chat-panel"
+        id="welcome-chat-panel"
+        aria-hidden="true"
+        aria-label="通用迎宾客服">
+        <header class="welcome-chat-header">
+            <div class="welcome-chat-avatar" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                    <defs>
+                        <linearGradient id="avatarRed" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ee4b46"/>
+                            <stop offset="100%" stop-color="#9d1018"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="24" cy="25" r="16" fill="url(#avatarRed)" stroke="#f0c960" stroke-width="1.7"/>
+                    <path d="m17 12 4-8 3 6 4-6 3 8Z" fill="#ffd76a"/>
+                    <circle cx="18.5" cy="24" r="2.8" fill="#fff8db"/>
+                    <circle cx="29.5" cy="24" r="2.8" fill="#fff8db"/>
+                    <path d="M19 32q5 4 10 0" fill="none" stroke="#711016" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="welcome-chat-title">
+                <strong>囍事迎宾小助手</strong>
+                <span>喜气在线 · 有问必答</span>
+            </div>
+            <button class="welcome-chat-close" id="welcome-chat-close" type="button" aria-label="关闭迎宾客服">×</button>
+        </header>
+
+        <div class="welcome-chat-messages" id="welcome-chat-messages" aria-live="polite">
+            <div class="welcome-chat-row bot-row">
+                <div class="welcome-chat-bubble bot-bubble">
+                    恭喜恭喜！我是迎宾小助手，婚礼流程、席位、喜糖和游戏都能问我呀。
+                </div>
+            </div>
+        </div>
+
+        <form class="welcome-chat-input-row" id="welcome-chat-form">
+            <input
+                class="welcome-chat-input"
+                id="welcome-chat-input"
+                type="text"
+                maxlength="300"
+                autocomplete="off"
+                placeholder="问问婚礼上的事...">
+            <button class="welcome-chat-send" id="welcome-chat-send" type="submit">发送</button>
+        </form>
+    </aside>
+
+    <script>
+        (function () {
+            var gate = document.getElementById('joy-gate');
+            var fab = document.getElementById('welcome-ai-fab');
+            var panel = document.getElementById('welcome-chat-panel');
+            var closeButton = document.getElementById('welcome-chat-close');
+            var chatForm = document.getElementById('welcome-chat-form');
+            var chatInput = document.getElementById('welcome-chat-input');
+            var chatSend = document.getElementById('welcome-chat-send');
+            var chatMessages = document.getElementById('welcome-chat-messages');
+            var sending = false;
+
+            gate.addEventListener('click', function (event) {
+                event.preventDefault();
+                if (document.body.classList.contains('is-leaving')) {
+                    return;
+                }
+                document.body.classList.add('is-leaving');
+                window.setTimeout(function () {
+                    window.location.href = gate.getAttribute('href');
+                }, 620);
+            });
+
+            function setChatOpen(open) {
+                panel.classList.toggle('is-open', open);
+                fab.classList.toggle('is-open', open);
+                panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+                fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+                fab.setAttribute('aria-label', open ? '关闭迎宾小助手' : '打开迎宾小助手');
+                if (open) {
+                    window.setTimeout(function () {
+                        chatInput.focus();
+                    }, 260);
+                }
+            }
+
+            function scrollMessagesToBottom() {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function addBubble(text, type, showTyping) {
+                var row = document.createElement('div');
+                row.className = 'welcome-chat-row ' + (type === 'user' ? 'user-row' : 'bot-row');
+                var bubble = document.createElement('div');
+                bubble.className = 'welcome-chat-bubble ' + (type === 'user' ? 'user-bubble' : 'bot-bubble');
+                if (showTyping) {
+                    var dots = document.createElement('span');
+                    dots.className = 'welcome-typing-dots';
+                    dots.appendChild(document.createElement('i'));
+                    dots.appendChild(document.createElement('i'));
+                    dots.appendChild(document.createElement('i'));
+                    bubble.appendChild(dots);
+                } else {
+                    bubble.textContent = text;
+                }
+                row.appendChild(bubble);
+                chatMessages.appendChild(row);
+                scrollMessagesToBottom();
+                return bubble;
+            }
+
+            async function sendChatMessage() {
+                var message = chatInput.value.trim();
+                if (!message || sending) {
+                    return;
+                }
+
+                addBubble(message, 'user', false);
+                chatInput.value = '';
+                sending = true;
+                chatSend.disabled = true;
+                var replyBubble = addBubble('', 'bot', true);
+                var hasReceivedText = false;
+
+                function appendText(text) {
+                    if (!text) {
+                        return;
+                    }
+                    if (!hasReceivedText) {
+                        hasReceivedText = true;
+                        replyBubble.replaceChildren();
+                    }
+                    replyBubble.textContent += text;
+                    scrollMessagesToBottom();
+                }
+
+                try {
+                    var response = await fetch('/api/ai/public-chat', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'text/event-stream'
+                        },
+                        body: JSON.stringify({ message: message })
+                    });
+                    if (!response.ok) {
+                        var errorBody = {};
+                        try {
+                            errorBody = await response.json();
+                        } catch (error) {
+                            errorBody = {};
+                        }
+                        throw new Error(errorBody.message || '迎宾小助手暂时不在线');
+                    }
+                    if (!response.body) {
+                        throw new Error('当前浏览器不支持流式回复');
+                    }
+
+                    var reader = response.body.getReader();
+                    var decoder = new TextDecoder('utf-8');
+                    var buffer = '';
+
+                    function handleEvent(eventText) {
+                        var lines = eventText.split(/\r?\n/);
+                        var dataLines = [];
+                        for (var i = 0; i < lines.length; i++) {
+                            if (lines[i].indexOf('data:') === 0) {
+                                dataLines.push(lines[i].slice(5).replace(/^ /, ''));
+                            }
+                        }
+                        if (dataLines.length > 0) {
+                            appendText(dataLines.join('\n'));
+                        }
+                    }
+
+                    function consumeEvents(flush) {
+                        while (true) {
+                            var boundary = buffer.match(/\r?\n\r?\n/);
+                            if (!boundary) {
+                                break;
+                            }
+                            var eventText = buffer.slice(0, boundary.index);
+                            buffer = buffer.slice(boundary.index + boundary[0].length);
+                            handleEvent(eventText);
+                        }
+                        if (flush && buffer.trim()) {
+                            handleEvent(buffer);
+                            buffer = '';
+                        }
+                    }
+
+                    try {
+                        while (true) {
+                            var result = await reader.read();
+                            if (result.done) {
+                                break;
+                            }
+                            buffer += decoder.decode(result.value, { stream: true });
+                            consumeEvents(false);
+                        }
+                        buffer += decoder.decode();
+                        consumeEvents(true);
+                    } finally {
+                        reader.releaseLock();
+                    }
+
+                    if (!hasReceivedText) {
+                        replyBubble.textContent = '我先去准备喜糖啦，请稍后再问呀。';
+                    }
+                } catch (error) {
+                    replyBubble.textContent = error.message || '迎宾小助手暂时不在线';
+                    scrollMessagesToBottom();
+                } finally {
+                    sending = false;
+                    chatSend.disabled = false;
+                    chatInput.focus();
+                }
+            }
+
+            fab.addEventListener('click', function () {
+                setChatOpen(!panel.classList.contains('is-open'));
+            });
+            closeButton.addEventListener('click', function () {
+                setChatOpen(false);
+            });
+            chatForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                sendChatMessage();
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    setChatOpen(false);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

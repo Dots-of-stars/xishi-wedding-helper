@@ -3,49 +3,496 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
-    <title>囍事帮 - 身份选择</title>
+    <meta name="theme-color" content="#8e0000">
+    <title>囍事帮 · 迎春</title>
     <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-    <main class="container">
-        <header class="hero">
-            <h1 class="title">囍事帮</h1>
-            <p class="subtitle">农村婚礼好帮手</p>
+<body class="home-body">
+    <main class="home-shell">
+        <header class="home-hero">
+            <div class="hero-ornament hero-ornament-left" aria-hidden="true"></div>
+            <div class="hero-ornament hero-ornament-right" aria-hidden="true"></div>
+
+            <div class="lion-stage" aria-hidden="true">
+                <div class="lion-halo"></div>
+                <svg class="lion-svg" viewBox="0 0 240 220" role="img" aria-label="醒狮头像">
+                    <defs>
+                        <radialGradient id="maneGold" cx="50%" cy="42%" r="62%">
+                            <stop offset="0%" stop-color="#fff0b8"/>
+                            <stop offset="58%" stop-color="#e9b949"/>
+                            <stop offset="100%" stop-color="#b57a15"/>
+                        </radialGradient>
+                        <radialGradient id="lionRed" cx="48%" cy="35%" r="70%">
+                            <stop offset="0%" stop-color="#e34842"/>
+                            <stop offset="65%" stop-color="#bd1f27"/>
+                            <stop offset="100%" stop-color="#8a0711"/>
+                        </radialGradient>
+                        <linearGradient id="faceGold" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#ffe9a8"/>
+                            <stop offset="100%" stop-color="#d39a27"/>
+                        </linearGradient>
+                        <filter id="lionGlow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="4" result="blur"/>
+                            <feMerge>
+                                <feMergeNode in="blur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+
+                    <g filter="url(#lionGlow)">
+                        <g fill="url(#maneGold)">
+                            <circle cx="120" cy="38" r="27"/>
+                            <circle cx="157" cy="47" r="25"/>
+                            <circle cx="186" cy="73" r="24"/>
+                            <circle cx="193" cy="108" r="23"/>
+                            <circle cx="180" cy="143" r="23"/>
+                            <circle cx="151" cy="168" r="24"/>
+                            <circle cx="120" cy="178" r="23"/>
+                            <circle cx="88" cy="168" r="23"/>
+                            <circle cx="59" cy="143" r="23"/>
+                            <circle cx="47" cy="108" r="23"/>
+                            <circle cx="54" cy="73" r="24"/>
+                            <circle cx="83" cy="47" r="25"/>
+                        </g>
+                        <circle cx="120" cy="108" r="72" fill="#8e0b14" opacity="0.54"/>
+
+                        <path d="M74 76 Q58 54 72 45 Q89 39 96 62" fill="#b21a23" stroke="#e4af3d" stroke-width="3"/>
+                        <path d="M166 76 Q182 54 168 45 Q151 39 144 62" fill="#b21a23" stroke="#e4af3d" stroke-width="3"/>
+
+                        <ellipse cx="120" cy="108" rx="67" ry="62" fill="url(#lionRed)" stroke="#f1c65d" stroke-width="3"/>
+                        <path d="M71 102 Q76 62 109 58 Q101 82 87 104 Q76 116 71 102Z" fill="#f8e7b0" opacity="0.18"/>
+
+                        <ellipse cx="91" cy="105" rx="23" ry="19" fill="#fff4d5"/>
+                        <ellipse cx="149" cy="105" rx="23" ry="19" fill="#fff4d5"/>
+                        <ellipse cx="91" cy="106" rx="8.5" ry="10"/>
+                        <ellipse cx="149" cy="106" rx="8.5" ry="10"/>
+                        <circle cx="94" cy="102" r="3" fill="#ffffff"/>
+                        <circle cx="152" cy="102" r="3" fill="#ffffff"/>
+
+                        <path d="M72 81 Q82 70 96 77" fill="none" stroke="url(#faceGold)" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M144 77 Q158 70 168 81" fill="none" stroke="url(#faceGold)" stroke-width="5" stroke-linecap="round"/>
+
+                        <path d="M107 123 Q120 114 133 123 Q130 138 120 140 Q110 138 107 123Z" fill="#d69b2b"/>
+                        <path d="M120 139 Q120 151 105 154" fill="none" stroke="#7f0911" stroke-width="3.4" stroke-linecap="round"/>
+                        <path d="M120 139 Q120 151 135 154" fill="none" stroke="#7f0911" stroke-width="3.4" stroke-linecap="round"/>
+                        <ellipse cx="81" cy="133" rx="12" ry="6" fill="#ef7068" opacity="0.6"/>
+                        <ellipse cx="159" cy="133" rx="12" ry="6" fill="#ef7068" opacity="0.6"/>
+
+                        <path d="M103 65 Q111 52 120 65 Q129 52 137 65 Q130 75 120 70 Q110 75 103 65Z" fill="#f6cf66"/>
+                        <circle cx="120" cy="58" r="5.5" fill="#7c0a12"/>
+                        <circle cx="120" cy="58" r="2.2" fill="#ffd96e"/>
+
+                        <path d="M81 165 Q75 178 82 187" fill="none" stroke="#e6b54c" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="82" cy="189" r="5" fill="#e6b54c"/>
+                        <path d="M159 165 Q165 178 158 187" fill="none" stroke="#e6b54c" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="158" cy="189" r="5" fill="#e6b54c"/>
+
+                        <g fill="#ffe29a">
+                            <circle cx="66" cy="69" r="3.2"/>
+                            <circle cx="174" cy="69" r="3.2"/>
+                            <circle cx="55" cy="105" r="3"/>
+                            <circle cx="185" cy="105" r="3"/>
+                            <circle cx="65" cy="142" r="3"/>
+                            <circle cx="175" cy="142" r="3"/>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+
+            <p class="home-eyebrow">XISHI WEDDING · SPRING GATHERING</p>
+            <h1 class="home-title">
+                <span>囍事帮</span>
+                <span class="title-dot">·</span>
+                <span>迎春</span>
+            </h1>
+            <p class="home-subtitle">一堂喜气，万般周全</p>
+            <div class="gold-divider" aria-hidden="true">
+                <span></span>
+                <i></i>
+                <span></span>
+            </div>
         </header>
 
-        <p class="tip">请选择您的身份</p>
+        <div class="identity-board">
+            <section class="identity-section" aria-labelledby="section-couple">
+                <div class="identity-section-heading">
+                    <span class="section-mark">壹</span>
+                    <div>
+                        <h2 id="section-couple">核心新人</h2>
+                        <p>THE COUPLE</p>
+                    </div>
+                    <span class="section-rule"></span>
+                </div>
+                <p class="couple-live-status" id="couple-live-status">正在读取新人信息...</p>
 
-        <div class="role-grid">
-            <button class="role-btn" data-role="GROOM">新郎</button>
-            <button class="role-btn" data-role="BRIDE">新娘</button>
-            <button class="role-btn" data-role="FATHER">爸爸</button>
-            <button class="role-btn" data-role="MOTHER">妈妈</button>
-            <button class="role-btn" data-role="SIBLING">兄弟姐妹</button>
-            <button class="role-btn" data-role="HOST">总管</button>
+                <div class="identity-grid">
+                    <button class="role-btn glass-role-card" data-role="GROOM" type="button">
+                        <span class="role-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 4.5 12 9l5-4.5"/>
+                                <path d="M5.5 6.2 9.8 10 7.2 14.2 4 11.4Z"/>
+                                <path d="m18.5 6.2-4.3 3.8 2.6 4.2 3.2-2.8Z"/>
+                                <path d="M9.8 10.2 12 11.8l2.2-1.6"/>
+                                <path d="M12 11.8V20"/>
+                                <path d="m10.2 17 1.8 3 1.8-3"/>
+                                <circle cx="12" cy="3.2" r="1.2"/>
+                            </svg>
+                        </span>
+                        <span class="role-copy">
+                            <strong>新郎</strong>
+                            <small>整装迎亲 · 共赴良辰</small>
+                        </span>
+                        <span class="role-access">登录 / 注册</span>
+                        <svg class="role-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path d="m9 5 7 7-7 7"/>
+                        </svg>
+                    </button>
+
+                    <button class="role-btn glass-role-card" data-role="BRIDE" type="button">
+                        <span class="role-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 8.5Q12 2.7 19 8.5"/>
+                                <path d="M4 9h16"/>
+                                <path d="M7 9v2.2M12 7.5v3.7M17 9v2.2"/>
+                                <path d="M6.5 14.2Q12 10.4 17.5 14.2"/>
+                                <path d="M8.3 14.2v5.1M15.7 14.2v5.1"/>
+                                <circle cx="12" cy="13.1" r="1.8"/>
+                                <path d="m12 15 1.6 4.5M12 15l-1.6 4.5"/>
+                            </svg>
+                        </span>
+                        <span class="role-copy">
+                            <strong>新娘</strong>
+                            <small>凤冠霞帔 · 共谱良缘</small>
+                        </span>
+                        <span class="role-access">登录 / 注册</span>
+                        <svg class="role-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path d="m9 5 7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <section class="identity-section" aria-labelledby="section-elders">
+                <div class="identity-section-heading">
+                    <span class="section-mark">贰</span>
+                    <div>
+                        <h2 id="section-elders">长辈专区</h2>
+                        <p>ELDERS</p>
+                    </div>
+                    <span class="section-rule"></span>
+                </div>
+
+                <div class="identity-grid">
+                    <button class="role-btn glass-role-card" data-role="FATHER" type="button">
+                        <span class="role-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="3" width="16" height="18" rx="2.6"/>
+                                <path d="M7.4 6.2h9.2M7.4 17.8h9.2"/>
+                                <circle cx="12" cy="12" r="4.2"/>
+                                <path d="M9.9 9.6h4.2M9.9 14.4h4.2M9.9 9.6v4.8M14.1 9.6v4.8"/>
+                            </svg>
+                        </span>
+                        <span class="role-copy">
+                            <strong>爸爸</strong>
+                            <small>掌礼纳福 · 家业安康</small>
+                        </span>
+                        <span class="role-access">登录 / 注册</span>
+                        <svg class="role-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path d="m9 5 7 7-7 7"/>
+                        </svg>
+                    </button>
+
+                    <button class="role-btn glass-role-card" data-role="MOTHER" type="button">
+                        <span class="role-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 8.3c-4.9-4-8.2 3.7-3.7 8.1 2.1 2 5.6 2.9 8.3.8 4.6-3.6 3.3-9.6.4-9.7-1.8 0-3.4.6-5 .8Z"/>
+                                <path d="M12 8.3Q13.2 4.6 16.7 3q.2 3.3-2.8 5.1"/>
+                                <path d="M12 8.5Q9.8 5.8 7.2 5.8"/>
+                            </svg>
+                        </span>
+                        <span class="role-copy">
+                            <strong>妈妈</strong>
+                            <small>慈心纳吉 · 喜乐满堂</small>
+                        </span>
+                        <span class="role-access">登录 / 注册</span>
+                        <svg class="role-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path d="m9 5 7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <section class="identity-section" aria-labelledby="section-sibling">
+                <div class="identity-section-heading">
+                    <span class="section-mark">叁</span>
+                    <div>
+                        <h2 id="section-sibling">兄弟姐妹</h2>
+                        <p>COMPANIONS</p>
+                    </div>
+                    <span class="section-rule"></span>
+                </div>
+
+                <div class="identity-grid identity-grid-single">
+                    <button class="role-btn glass-role-card glass-role-card-wide" data-role="SIBLING" type="button">
+                        <span class="role-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4.2" y="3.2" width="15.6" height="17.6" rx="2.2"/>
+                                <path d="M4.2 7.4Q12 12.7 19.8 7.4"/>
+                                <circle cx="12" cy="12.4" r="3.1"/>
+                                <path d="M10.3 12.4h3.4M12 10.7v3.4"/>
+                                <path d="M8.5 17.3h7"/>
+                            </svg>
+                        </span>
+                        <span class="role-copy">
+                            <strong>兄弟姐妹</strong>
+                            <small>奔走相帮 · 喜事同心</small>
+                        </span>
+                        <span class="role-access">登录 / 注册</span>
+                        <svg class="role-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path d="m9 5 7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <section class="identity-section" aria-labelledby="section-host">
+                <div class="identity-section-heading">
+                    <span class="section-mark">肆</span>
+                    <div>
+                        <h2 id="section-host">大总管</h2>
+                        <p>THE STEWARD</p>
+                    </div>
+                    <span class="section-rule"></span>
+                </div>
+
+                <div class="identity-grid identity-grid-single">
+                    <button class="role-btn glass-role-card glass-role-card-wide" data-role="HOST" type="button">
+                        <span class="role-symbol" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 3.5h9l3 3v14H6Z"/>
+                                <path d="M15 3.5v3h3"/>
+                                <path d="M8.5 9h5.5M8.5 12h7M8.5 15h4.2"/>
+                                <circle cx="15.4" cy="17" r="2.2"/>
+                                <path d="M13.8 19.1h3.2"/>
+                            </svg>
+                        </span>
+                        <span class="role-copy">
+                            <strong>总管</strong>
+                            <small>统筹全局 · 喜宴有序</small>
+                        </span>
+                        <span class="role-access">登录 / 注册</span>
+                        <svg class="role-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                            <path d="m9 5 7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </section>
         </div>
+
+        <section class="custom-role-section">
+            <button class="custom-role-entry" id="custom-role-entry" type="button">
+                <span class="custom-role-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="8" r="3"/>
+                        <circle cx="17" cy="9" r="2.4"/>
+                        <path d="M3.8 18.5Q4.5 13.7 9 13.7t5.2 4.8"/>
+                        <path d="M14.2 14.3q3.8-.7 5.8 3.4"/>
+                        <path d="M12 3.5v2M11 4.5h2"/>
+                    </svg>
+                </span>
+                <span class="custom-role-copy">
+                    <strong>其他亲友 / 选角色</strong>
+                    <small>伴郎、摄像师、大姨等亲友，可通过手机号注册加入</small>
+                </span>
+                <span class="custom-role-action">选择身份</span>
+                <svg class="role-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="m9 5 7 7-7 7"/>
+                </svg>
+            </button>
+        </section>
+
+        <footer class="home-footer">
+            <span></span>
+            <p>一纸喜帖，一堂周全</p>
+            <span></span>
+        </footer>
     </main>
 
     <dialog class="login-dialog" id="login-dialog">
-        <form class="login-card" id="login-form">
+        <div class="login-card">
             <button class="dialog-close" id="login-close" type="button" aria-label="关闭">×</button>
-            <div class="login-icon">🔐</div>
+            <div class="login-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4.5" y="9.5" width="15" height="11" rx="2.4"/>
+                    <path d="M8 9.5V7a4 4 0 0 1 8 0v2.5"/>
+                    <circle cx="12" cy="14.5" r="1.5"/>
+                    <path d="M12 16v2"/>
+                </svg>
+            </div>
             <p class="login-eyebrow">家庭成员账号</p>
-            <h2><span id="login-role-name">家庭成员</span>登录</h2>
-            <p class="login-description">请输入预置账号密码进入专属工作台</p>
+            <h2><span id="login-role-name">家庭成员</span>账号</h2>
+            <p class="login-description" id="auth-description">登录已有账号，或注册新的家庭成员账号</p>
 
-            <label class="password-label" for="login-password">登录密码</label>
+            <div class="auth-tabs" role="tablist" aria-label="账号操作">
+                <button class="auth-tab is-active" id="auth-tab-login" type="button" role="tab" aria-selected="true">登录</button>
+                <button class="auth-tab" id="auth-tab-register" type="button" role="tab" aria-selected="false">注册</button>
+                <button class="auth-tab" id="auth-tab-sms" type="button" role="tab" aria-selected="false">手机号登录</button>
+            </div>
+
+            <form class="auth-form" id="login-form">
+                <label class="password-label" for="login-username">登录账号</label>
+                <input
+                    class="auth-input"
+                    id="login-username"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    placeholder="例如：groom"
+                    maxlength="50">
+
+                <label class="password-label auth-password-label" for="login-password">登录密码</label>
+                <input
+                    class="password-input"
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="请输入密码"
+                    maxlength="72">
+                <p class="login-error" id="login-error" role="alert"></p>
+
+                <button class="login-submit" id="login-submit" type="submit">登录并进入工作台</button>
+            </form>
+
+            <form class="auth-form" id="register-form" hidden>
+                <label class="password-label" for="register-username">登录账号</label>
+                <input
+                    class="auth-input"
+                    id="register-username"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    placeholder="3-30 位字母、数字或下划线"
+                    maxlength="30">
+
+                <label class="password-label auth-password-label" for="register-display-name">显示姓名</label>
+                <input
+                    class="auth-input"
+                    id="register-display-name"
+                    name="displayName"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="例如：二哥"
+                    maxlength="50">
+
+                <label class="password-label auth-password-label" for="register-phone">绑定手机号</label>
+                <div class="auth-code-row">
+                    <input
+                        class="auth-input"
+                        id="register-phone"
+                        name="phone"
+                        type="tel"
+                        inputmode="numeric"
+                        autocomplete="tel"
+                        placeholder="11 位手机号"
+                        maxlength="11">
+                    <button class="sms-send-btn" id="register-send-code" type="button">获取验证码</button>
+                </div>
+
+                <label class="password-label auth-password-label" for="register-sms-code">短信验证码</label>
+                <input
+                    class="auth-input"
+                    id="register-sms-code"
+                    name="smsCode"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    placeholder="6 位验证码"
+                    maxlength="6">
+                <p class="auth-hint" id="register-sms-status"></p>
+
+                <label class="password-label auth-password-label" for="register-password">设置密码</label>
+                <input
+                    class="password-input"
+                    id="register-password"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    placeholder="至少 6 位"
+                    maxlength="72">
+
+                <label class="password-label auth-password-label" for="register-confirm-password">确认密码</label>
+                <input
+                    class="password-input"
+                    id="register-confirm-password"
+                    name="confirmPassword"
+                    type="password"
+                    autocomplete="new-password"
+                    placeholder="再次输入密码"
+                    maxlength="72">
+                <p class="login-error" id="register-error" role="alert"></p>
+
+                <button class="login-submit" id="register-submit" type="submit">注册并进入工作台</button>
+            </form>
+
+            <form class="auth-form" id="sms-login-form" hidden>
+                <label class="password-label" for="sms-login-phone">已绑定手机号</label>
+                <div class="auth-code-row">
+                    <input
+                        class="auth-input"
+                        id="sms-login-phone"
+                        name="phone"
+                        type="tel"
+                        inputmode="numeric"
+                        autocomplete="tel"
+                        placeholder="11 位手机号"
+                        maxlength="11">
+                    <button class="sms-send-btn" id="sms-login-send-code" type="button">获取验证码</button>
+                </div>
+
+                <label class="password-label auth-password-label" for="sms-login-code">短信验证码</label>
+                <input
+                    class="auth-input"
+                    id="sms-login-code"
+                    name="code"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    placeholder="6 位验证码"
+                    maxlength="6">
+                <p class="auth-hint" id="sms-login-status"></p>
+                <p class="login-error" id="sms-login-error" role="alert"></p>
+
+                <button class="login-submit" id="sms-login-submit" type="submit">验证码登录</button>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="login-dialog custom-role-dialog" id="custom-role-dialog">
+        <form class="login-card custom-role-card" id="custom-role-form">
+            <button class="dialog-close" id="custom-role-close" type="button" aria-label="关闭">×</button>
+            <div class="login-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="3.2"/>
+                    <path d="M5.5 19Q6.3 13.7 12 13.7T18.5 19"/>
+                    <path d="M17 4.2v3M15.5 5.7h3"/>
+                </svg>
+            </div>
+            <p class="login-eyebrow">其他亲友</p>
+            <h2>选择你的身份</h2>
+            <p class="login-description">填写一个便于识别的身份名称，注册后将使用通用亲友权限。</p>
+
+            <label class="password-label" for="custom-role-input">你的身份</label>
             <input
-                class="password-input"
-                id="login-password"
-                name="password"
-                type="password"
-                inputmode="numeric"
-                autocomplete="current-password"
-                placeholder="请输入 6 位密码"
-                maxlength="32">
-            <p class="login-error" id="login-error" role="alert"></p>
+                class="auth-input"
+                id="custom-role-input"
+                type="text"
+                maxlength="50"
+                placeholder="例如：伴郎、摄像师、大姨">
+            <p class="login-error" id="custom-role-error" role="alert"></p>
 
-            <button class="login-submit" id="login-submit" type="submit">进入工作台</button>
+            <button class="login-submit" id="custom-role-continue" type="submit">继续注册</button>
         </form>
     </dialog>
 

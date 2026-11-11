@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body class="admin-body">
+    <canvas id="bg-canvas" aria-hidden="true" hidden></canvas>
+
     <aside class="admin-sidebar" id="admin-sidebar">
         <a class="sidebar-brand" href="/dashboard">
             <span class="brand-mark">囍</span>
@@ -20,7 +22,7 @@
             <span class="user-avatar" id="sidebar-avatar">🙋</span>
             <div class="user-copy">
                 <strong id="sidebar-role">访客</strong>
-                <span>当前工作身份</span>
+                <span id="sidebar-role-description">当前工作身份</span>
             </div>
         </div>
 
@@ -34,10 +36,14 @@
                 <span class="nav-icon">🎮</span>
                 <span>游戏中心</span>
             </button>
+            <button class="nav-item" id="nav-gifts" data-view="gifts" type="button" hidden>
+                <span class="nav-icon">🧧</span>
+                <span>礼金账本</span>
+            </button>
         </nav>
 
         <div class="sidebar-footer">
-            <a class="sidebar-home-link" href="/">切换身份</a>
+            <a class="sidebar-home-link" href="/select-role">切换身份</a>
             <p>让每一件喜事都井井有条</p>
         </div>
     </aside>
@@ -58,12 +64,20 @@
         </header>
 
         <div class="admin-content">
+            <section class="deadline-banner" id="deadline-banner" role="alert" hidden>
+                <span class="deadline-icon">⚠️</span>
+                <div>
+                    <strong id="deadline-text"></strong>
+                    <span>请优先处理临期任务</span>
+                </div>
+            </section>
+
             <section class="admin-page" id="view-tasks">
                 <div class="page-intro">
                     <div>
                         <span class="page-kicker">TASK BOARD</span>
-                        <h2>婚礼筹备任务</h2>
-                        <p>集中查看所有任务进度，重要事项一目了然。</p>
+                        <h2>我的婚礼筹备任务</h2>
+                        <p id="personal-task-description">只显示分配给我的任务和进度。</p>
                     </div>
                     <button class="primary-action" id="refresh-tasks" type="button">刷新任务</button>
                 </div>
@@ -96,7 +110,7 @@
                     <div class="content-card-header">
                         <div>
                             <h3>任务列表</h3>
-                            <p>查看负责人、状态和创建时间</p>
+                            <p>查看负责人、状态、截止时间和创建时间</p>
                         </div>
                         <div class="task-filters" role="group" aria-label="任务筛选">
                             <button class="filter-btn is-active" data-filter="ALL" type="button">全部</button>
@@ -106,48 +120,121 @@
                     </div>
 
                     <div class="task-state" id="task-state">正在加载任务...</div>
-                    <div class="admin-task-list" id="admin-task-list"></div>
+                    <div class="task-card-grid" id="admin-task-list"></div>
                 </section>
             </section>
 
             <section class="admin-page" id="view-games" hidden>
                 <div class="page-intro game-intro">
                     <div>
-                        <span class="page-kicker">GAME CENTER</span>
-                        <h2>婚礼游戏中心</h2>
-                        <p>推荐热闹、安全又有参与感的婚礼互动游戏。</p>
+                        <span class="page-kicker">AI DIRECTOR STUDIO</span>
+                        <h2>AI 智能导演工具包</h2>
+                        <p>挑选游戏，让 AI 为新人定制一段有画面的婚礼主持词。</p>
                     </div>
-                    <span class="coming-badge">即将上线</span>
+                    <span class="coming-badge">互动主持助手</span>
                 </div>
 
                 <div class="game-grid">
-                    <article class="game-card">
+                    <article
+                        class="game-card"
+                        data-game="猜歌名"
+                        data-props="手机或音箱、歌单"
+                        data-rules="播放歌曲前奏或旋律片段，参与者举手抢答歌名，答对积一分，规定时间内积分高者获胜。可选红歌、老歌方便长辈参与。"
+                        role="button"
+                        tabindex="0"
+                        aria-label="打开猜歌名游戏详情">
                         <span class="game-emoji">🎵</span>
                         <h3>猜歌名</h3>
                         <p>老少皆宜的暖场游戏，用熟悉的旋律带动全场气氛。</p>
                         <span class="game-tag">破冰 · 适老</span>
+                        <span class="game-open-hint">点击定制主持词</span>
                     </article>
-                    <article class="game-card">
+                    <article
+                        class="game-card"
+                        data-game="夹气球"
+                        data-props="气球若干、打气筒"
+                        data-rules="两人一组用身体夹住气球，从起点运到终点，中途掉落需回起点重来，先完成的组获胜。动作幅度适中，避免推搡。"
+                        role="button"
+                        tabindex="0"
+                        aria-label="打开夹气球游戏详情">
                         <span class="game-emoji">🎈</span>
                         <h3>夹气球</h3>
                         <p>两人一组协作完成挑战，节奏轻快，适合亲友互动。</p>
                         <span class="game-tag">协作 · 热闹</span>
+                        <span class="game-open-hint">点击定制主持词</span>
                     </article>
-                    <article class="game-card">
+                    <article
+                        class="game-card"
+                        data-game="投壶"
+                        data-props="投壶筒、箭矢若干"
+                        data-rules="参与者站在规定线后把箭矢投入壶中，每人固定次数，投入多者获胜。可设置不同距离难度，老少皆宜，注意场地安全。"
+                        role="button"
+                        tabindex="0"
+                        aria-label="打开投壶游戏详情">
                         <span class="game-emoji">🎯</span>
                         <h3>投壶</h3>
                         <p>传统礼仪小游戏，参与门槛低，长辈和孩子都能玩。</p>
                         <span class="game-tag">传统 · 全年龄</span>
+                        <span class="game-open-hint">点击定制主持词</span>
                     </article>
                 </div>
+            </section>
 
-                <div class="game-placeholder">
-                    <span>🛠️</span>
+            <section class="admin-page" id="view-gifts" hidden>
+                <div class="page-intro gift-intro">
                     <div>
-                        <h3>游戏推荐功能正在开发</h3>
-                        <p>后续将根据参与人数、长辈情况和游戏标签生成更精准的推荐。</p>
+                        <span class="page-kicker">GIFT LEDGER</span>
+                        <h2>宾客礼金账本</h2>
+                        <p>父母专属账本，记录每一份心意与祝福。</p>
                     </div>
                 </div>
+
+                <section class="gift-total-card">
+                    <div class="gift-total-copy">
+                        <span>累计礼金总额</span>
+                        <strong id="gift-total">¥0.00</strong>
+                        <p>共登记 <span id="gift-count">0</span> 笔</p>
+                    </div>
+                    <span class="gift-total-icon">🧧</span>
+                </section>
+
+                <section class="content-card gift-form-card">
+                    <div class="content-card-header">
+                        <div>
+                            <h3>登记一笔礼金</h3>
+                            <p>填写宾客信息后立即计入总额</p>
+                        </div>
+                    </div>
+
+                    <form class="gift-form" id="gift-form">
+                        <label class="gift-field">
+                            <span>宾客姓名</span>
+                            <input id="gift-guest-name" type="text" maxlength="100" placeholder="例如：张叔叔" required>
+                        </label>
+                        <label class="gift-field">
+                            <span>礼金金额（元）</span>
+                            <input id="gift-amount" type="number" min="0.01" step="0.01" placeholder="例如：800" required>
+                        </label>
+                        <label class="gift-field">
+                            <span>关系备注</span>
+                            <input id="gift-relation" type="text" maxlength="100" placeholder="例如：新娘舅舅">
+                        </label>
+                        <button class="primary-action gift-submit" id="gift-submit" type="submit">确认记账</button>
+                    </form>
+                    <p class="form-message" id="gift-form-message" role="alert"></p>
+                </section>
+
+                <section class="content-card">
+                    <div class="content-card-header">
+                        <div>
+                            <h3>礼金记录</h3>
+                            <p>最近登记的宾客礼金</p>
+                        </div>
+                        <button class="ghost-btn" id="refresh-gifts" type="button">刷新账本</button>
+                    </div>
+                    <div class="task-state" id="gift-state">正在加载礼金记录...</div>
+                    <div class="gift-record-list" id="gift-record-list"></div>
+                </section>
             </section>
         </div>
     </main>
@@ -180,6 +267,74 @@
             <button id="send-btn" class="send-btn" type="button">发送</button>
         </footer>
     </aside>
+
+    <dialog class="game-detail-modal" id="game-detail-modal">
+        <div class="game-detail-shell">
+            <button class="game-detail-close" id="game-detail-close" type="button" aria-label="关闭游戏详情">×</button>
+
+            <header class="game-detail-header">
+                <span class="game-detail-emoji" id="game-detail-emoji">🎵</span>
+                <div>
+                    <p>AI 智能导演工具包</p>
+                    <h2 id="game-detail-title">猜歌名</h2>
+                </div>
+            </header>
+
+            <section class="game-detail-info">
+                <div>
+                    <span>所需道具</span>
+                    <p id="game-detail-props"></p>
+                </div>
+                <div>
+                    <span>游戏规则</span>
+                    <p id="game-detail-rules"></p>
+                </div>
+            </section>
+
+            <section class="game-ai-config">
+                <div class="game-ai-heading">
+                    <div>
+                        <span>AI HOST STUDIO</span>
+                        <h3>定制专属主持词</h3>
+                    </div>
+                    <span class="game-ai-badge">流式生成</span>
+                </div>
+
+                <label class="game-field" for="host-style">
+                    <span>选择主持风格</span>
+                    <select id="host-style">
+                        <option value="欢快热闹">🎉 欢快热闹</option>
+                        <option value="走心催泪">❤️ 走心催泪</option>
+                        <option value="高级唯美">🎩 高级唯美</option>
+                    </select>
+                </label>
+
+                <label class="game-field" for="host-story">
+                    <span>💌 写下新人的小故事（选填）</span>
+                    <textarea
+                        id="host-story"
+                        maxlength="500"
+                        rows="3"
+                        placeholder="例如：相恋5年，异地恋，今天终于修成正果"></textarea>
+                </label>
+
+                <div class="game-action-row">
+                    <button class="game-generate-btn" id="generate-host-script" type="button">✨ AI 生成主持词</button>
+                    <button class="game-speak-btn" id="speak-host-script" type="button">🔊 语音播报</button>
+                </div>
+            </section>
+
+            <section class="game-result-panel">
+                <div class="game-result-heading">
+                    <h3 id="game-result-title">游戏规则</h3>
+                    <span id="game-result-status">可直接语音播报</span>
+                </div>
+                <p class="game-result-text" id="game-result-text"></p>
+            </section>
+        </div>
+    </dialog>
+
+    <div class="toast-container" id="toast-container" aria-live="assertive" aria-atomic="true"></div>
 
     <script src="/chat.js"></script>
 </body>
