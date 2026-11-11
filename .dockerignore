@@ -1,0 +1,14 @@
+.git
+.gitignore
+.idea
+.fastRequest
+.mvn
+target
+data
+*.log
+.env
+.env.*
+!.env.example
+HELP.md
+test-api.http
+test.json
