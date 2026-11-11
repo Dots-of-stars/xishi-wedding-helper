@@ -1,0 +1,79 @@
+package com.xishi.helper.controller;
+
+import com.xishi.helper.entity.Task;
+import com.xishi.helper.security.JwtAuthenticationFilter;
+import com.xishi.helper.security.JwtService;
+import com.xishi.helper.security.SecurityConfig;
+import com.xishi.helper.service.TaskService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(TaskController.class)
+@Import({
+        SecurityConfig.class,
+        JwtAuthenticationFilter.class,
+        TaskControllerTest.JwtTestConfiguration.class
+})
+class TaskControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @MockitoBean
+    private TaskService taskService;
+
+    @Test
+    void getTasksWithoutTokenReturnsUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/tasks"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value(401))
+                .andExpect(jsonPath("$.message").value("请先登录"));
+    }
+
+    @Test
+    void getTasksWithValidJwtReturnsCurrentUsersTasks() throws Exception {
+        Task task = new Task();
+        task.setId(1L);
+        task.setTitle("买喜糖");
+        task.setOwnerName("新郎");
+        task.setStatus("TODO");
+
+        when(taskService.getTasks("新郎", null)).thenReturn(List.of(task));
+        String token = jwtService.generateToken(1L, "groom", "GROOM", "新郎");
+
+        mockMvc.perform(get("/api/tasks")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data[0].id").value(1))
+                .andExpect(jsonPath("$.data[0].title").value("买喜糖"))
+                .andExpect(jsonPath("$.data[0].ownerName").value("新郎"));
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class JwtTestConfiguration {
+        @Bean
+        JwtService jwtService() {
+            return new JwtService(
+                    "controller-test-secret-with-at-least-thirty-two-bytes-2026",
+                    60_000);
+        }
+    }
+}
