@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface AgentTraceRepository extends JpaRepository<AgentTrace, Long> {
     List<AgentTrace> findTop20ByOrderByIdDesc();
+
+    List<AgentTrace> findTop20ByUserRoleOrderByIdDesc(String userRole);
 }

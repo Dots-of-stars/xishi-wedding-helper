@@ -41,6 +41,10 @@ public class Task {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    /** 任务截止时间，用于个人倒计时提醒 */
+    @Column(name = "due_time")
+    private LocalDateTime dueTime;
+
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -52,4 +56,6 @@ public class Task {
     public void setStatus(String status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getDueTime() { return dueTime; }
+    public void setDueTime(LocalDateTime dueTime) { this.dueTime = dueTime; }
 }

@@ -1,9 +1,16 @@
 package com.xishi.helper.controller;
 
 import com.xishi.helper.entity.AgentTrace;
+import com.xishi.helper.dto.PublicChatRequest;
+import com.xishi.helper.dto.HostScriptRequest;
+import com.xishi.helper.security.AuthenticatedMember;
+import com.xishi.helper.security.SecurityUtils;
 import com.xishi.helper.service.AiService;
+import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,28 +28,29 @@ public class AiController {
         this.aiService = aiService;
     }
 
-    @GetMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> chat(@RequestParam String message) {
-        return aiService.chat(message);
+    @PostMapping(value = "/public-chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> publicChat(@Valid @RequestBody PublicChatRequest request) {
+        return aiService.publicChat(request.message());
     }
 
-    /**
-     * 保留原路径作为流式响应别名，避免已有调用方突然失去接口。
-     */
-    @GetMapping(value = "/agent", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> agent(@RequestParam String message,
-                              @RequestParam(defaultValue = "GUEST") String role) {
-        return aiService.agent(message, role);
+    @PostMapping(value = "/host-script", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> hostScript(@Valid @RequestBody HostScriptRequest request) {
+        return aiService.generateHostScript(
+                request.gameName(),
+                request.style(),
+                request.story(),
+                request.rules());
     }
 
     @GetMapping(value = "/agent/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> agentStream(@RequestParam String message,
-                                    @RequestParam(defaultValue = "GUEST") String role) {
-        return aiService.agent(message, role);
+    public Flux<String> agentStream(@RequestParam String message) {
+        AuthenticatedMember member = SecurityUtils.requireCurrentMember();
+        return aiService.agent(message, member.role(), member.displayName());
     }
 
     @GetMapping("/traces")
     public List<AgentTrace> traces() {
-        return aiService.getRecentTraces();
+        AuthenticatedMember member = SecurityUtils.requireCurrentMember();
+        return aiService.getRecentTraces(member.role());
     }
 }

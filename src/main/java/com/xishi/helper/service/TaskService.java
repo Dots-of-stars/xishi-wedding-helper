@@ -3,7 +3,9 @@ package com.xishi.helper.service;
 import com.xishi.helper.dto.CreateTaskRequest;
 import com.xishi.helper.dto.UpdateTaskStatusRequest;
 import com.xishi.helper.entity.Task;
+import com.xishi.helper.exception.BusinessException;
 import com.xishi.helper.repository.TaskRepository;
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Service;
@@ -25,20 +27,31 @@ public class TaskService {
         task.setOwnerName(request.ownerName());
         task.setStatus("TODO"); // 默认状态
         task.setCreatedAt(LocalDateTime.now());
+        task.setDueTime(request.dueTime());
         return taskRepository.save(task);
     }
 
-    @Tool(name = "createTask", description = "创建一个新任务，需要任务标题和负责人姓名")
+    @Tool(name = "createTask", description = "为当前登录用户创建一个新任务，需要任务标题")
     public Task createTask(
             @ToolParam(description = "任务标题") String title,
-            @ToolParam(description = "任务负责人姓名") String ownerName) {
+            ToolContext toolContext) {
+        String ownerName = currentDisplayName(toolContext);
         return createTask(new CreateTaskRequest(title, ownerName));
     }
 
-    @Tool(name = "getTasks", description = "查询任务列表，可按负责人姓名和状态过滤，两个条件都是可选的")
-    public List<Task> getTasks(
-            @ToolParam(required = false, description = "任务负责人的名字，可选") String ownerName,
-            @ToolParam(required = false, description = "任务状态，可选") String status) {
+    @Tool(name = "getTasks", description = "查询当前登录用户的任务列表，可按任务状态过滤")
+    public List<Task> getTasksForCurrentUser(
+            @ToolParam(required = false, description = "任务状态，可选") String status,
+            ToolContext toolContext) {
+        return getTasks(currentDisplayName(toolContext), status);
+    }
+
+    public Task getTask(Long id) {
+        return taskRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(404, "任务不存在"));
+    }
+
+    public List<Task> getTasks(String ownerName, String status) {
         if (ownerName != null && status != null) {
             return taskRepository.findByOwnerNameAndStatus(ownerName, status);
         } else if (ownerName != null) {
@@ -51,23 +64,43 @@ public class TaskService {
 
     public Task updateTaskStatus(Long id, UpdateTaskStatusRequest request) {
         Task task = taskRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("任务不存在"));
+                .orElseThrow(() -> new BusinessException(404, "任务不存在"));
         task.setStatus(request.status());
         return taskRepository.save(task);
     }
 
-    @Tool(name = "updateTaskStatus", description = "更新指定 ID 任务的状态。注意：如果你不知道任务的 ID，请先调用 getTasks 查询任务工具获取 ID，然后再执行更新。")
-    public Task updateTaskStatus(
+    @Tool(name = "updateTaskStatus", description = "更新当前登录用户所拥有任务的状态。如果不知道任务 ID，请先调用 getTasks 查询。")
+    public Task updateTaskStatusForCurrentUser(
             @ToolParam(description = "任务 ID") Long id,
-            @ToolParam(description = "新的任务状态") String status) {
+            @ToolParam(description = "新的任务状态") String status,
+            ToolContext toolContext) {
+        requireOwnedTask(id, currentDisplayName(toolContext));
         return updateTaskStatus(id, new UpdateTaskStatusRequest(status));
     }
 
-    @Tool(name = "deleteTask", description = "删除指定 ID 的任务。注意：如果你不知道任务的 ID，请先调用 getTasks 查询任务工具获取 ID，然后再执行删除。")
-    public void deleteTask(
-            @ToolParam(description = "任务 ID") Long id) {
-        Task task = taskRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("任务不存在"));
+    @Tool(name = "deleteTask", description = "删除当前登录用户所拥有的指定任务。")
+    public void deleteTaskForCurrentUser(
+            @ToolParam(description = "任务 ID") Long id,
+            ToolContext toolContext) {
+        Task task = requireOwnedTask(id, currentDisplayName(toolContext));
         taskRepository.delete(task);
+    }
+
+    private Task requireOwnedTask(Long id, String displayName) {
+        Task task = getTask(id);
+        if (!displayName.equals(task.getOwnerName())) {
+            throw new BusinessException(403, "无权限操作该任务");
+        }
+        return task;
+    }
+
+    private String currentDisplayName(ToolContext toolContext) {
+        Object displayName = toolContext == null || toolContext.getContext() == null
+                ? null
+                : toolContext.getContext().get("display_name");
+        if (displayName == null || displayName.toString().isBlank()) {
+            throw new BusinessException(401, "无法确认当前用户身份");
+        }
+        return displayName.toString();
     }
 }
