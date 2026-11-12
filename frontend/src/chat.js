@@ -1,16 +1,14 @@
-document.addEventListener('DOMContentLoaded', function () {
-    if (!localStorage.getItem('authToken')) {
-        window.location.replace('/');
-        return;
-    }
+import './auth-session.js';
+import './sse-client.js';
 
+// 管理工作台、任务、礼金与 AI 交互
+document.addEventListener('DOMContentLoaded', function () {
     var switchIdentityLink = document.querySelector('.sidebar-home-link');
     if (switchIdentityLink) {
-        switchIdentityLink.addEventListener('click', function () {
-            localStorage.removeItem('authToken');
-            localStorage.removeItem('role');
-            localStorage.removeItem('memberName');
-            localStorage.removeItem('customRole');
+        switchIdentityLink.addEventListener('click', async function (event) {
+            event.preventDefault();
+            await window.AuthSession.logout();
+            window.location.href = '/select-role/';
         });
     }
 
@@ -21,7 +19,7 @@ document.addEventListener('DOMContentLoaded', function () {
         FATHER: '爸爸',
         MOTHER: '妈妈',
         SIBLING: '兄弟姐妹',
-        HOST: '总管',
+        HOST: '管理员',
         OTHER: '其他亲友',
         GUEST: '访客'
     };
@@ -1080,23 +1078,11 @@ async function requestJson(url, options) {
 }
 
 async function authenticatedFetch(url, options) {
-    var token = localStorage.getItem('authToken');
-    if (!token) {
-        window.location.replace('/');
-        throw new Error('未登录');
-    }
-
-    var requestOptions = options || {};
-    var headers = new Headers(requestOptions.headers || {});
-    headers.set('Authorization', 'Bearer ' + token);
-    requestOptions.headers = headers;
-
-    var response = await fetch(url, requestOptions);
+    var response = await window.AuthSession.fetch(url, options);
     if (response.status === 401) {
         showToast('登录已过期，请重新登录');
-        localStorage.removeItem('authToken');
         window.setTimeout(function () {
-            window.location.replace('/');
+            window.location.replace('/select-role/');
         }, 700);
         throw new Error('登录已过期');
     }
@@ -1227,71 +1213,30 @@ function initAiAssistant(role) {
         }
 
         var url = '/api/ai/agent/stream?message=' + encodeURIComponent(message);
+        var maxAttempts = 3;
 
         try {
-            var response = await authenticatedFetch(url, {
-                method: 'GET',
-                headers: {
-                    'Accept': 'text/event-stream'
-                },
-                cache: 'no-store'
-            });
-
-            if (!response.ok) {
-                var errorResult = await parseApiResponse(response);
-                throw new Error(errorResult.message);
-            }
-            if (!response.body) {
-                throw new Error('当前浏览器不支持流式响应');
-            }
-
-            var reader = response.body.getReader();
-            var decoder = new TextDecoder('utf-8');
-            var buffer = '';
-
-            function handleEvent(eventText) {
-                var lines = eventText.split(/\r?\n/);
-                var dataLines = [];
-                for (var i = 0; i < lines.length; i++) {
-                    if (lines[i].indexOf('data:') === 0) {
-                        dataLines.push(lines[i].slice(5).replace(/^ /, ''));
+            for (var attempt = 0; attempt < maxAttempts; attempt++) {
+                if (attempt > 0) {
+                    hasReceivedText = false;
+                    aiBubble.textContent = '连接中断，正在重新连接...';
+                    aiBubble.classList.add('bubble-thinking');
+                    await delay(1000 * Math.pow(2, attempt - 1));
+                }
+                try {
+                    await window.SseClient.stream(url, {
+                        method: 'GET',
+                        cache: 'no-store'
+                    }, {
+                        fetcher: window.AuthSession.fetch,
+                        onToken: appendText
+                    });
+                    break;
+                } catch (streamError) {
+                    if (!streamError.retryable || attempt === maxAttempts - 1) {
+                        throw streamError;
                     }
                 }
-                if (dataLines.length > 0) {
-                    appendText(dataLines.join('\n'));
-                }
-            }
-
-            function consumeEvents(flush) {
-                while (true) {
-                    var boundary = buffer.match(/\r?\n\r?\n/);
-                    if (!boundary) {
-                        break;
-                    }
-                    var eventText = buffer.slice(0, boundary.index);
-                    buffer = buffer.slice(boundary.index + boundary[0].length);
-                    handleEvent(eventText);
-                }
-                if (flush && buffer.trim()) {
-                    handleEvent(buffer);
-                    buffer = '';
-                }
-            }
-
-            try {
-                while (true) {
-                    var result = await reader.read();
-                    if (result.done) {
-                        break;
-                    }
-                    buffer += decoder.decode(result.value, { stream: true });
-                    consumeEvents(false);
-                }
-
-                buffer += decoder.decode();
-                consumeEvents(true);
-            } finally {
-                reader.releaseLock();
             }
 
             if (!hasReceivedText) {
@@ -1393,15 +1338,10 @@ function initGameDirector() {
         modal.close();
     }
 
-    function parseSseEvent(eventText) {
-        var lines = eventText.split(/\r?\n/);
-        var dataLines = [];
-        for (var i = 0; i < lines.length; i++) {
-            if (lines[i].indexOf('data:') === 0) {
-                dataLines.push(lines[i].slice(5).replace(/^ /, ''));
-            }
-        }
-        return dataLines.length ? dataLines.join('\n') : '';
+    function delay(milliseconds) {
+        return new Promise(function (resolve) {
+            window.setTimeout(resolve, milliseconds);
+        });
     }
 
     async function generateHostScript() {
@@ -1418,73 +1358,45 @@ function initGameDirector() {
         resultStatus.textContent = '正在捕捉婚礼画面...';
         resultText.textContent = '';
         var received = false;
+        var maxAttempts = 3;
 
         try {
-            var response = await authenticatedFetch('/api/ai/host-script', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'text/event-stream'
-                },
-                body: JSON.stringify({
-                    gameName: activeGame.name,
-                    style: styleSelect.value,
-                    story: storyInput.value.trim(),
-                    rules: activeGame.rules
-                })
-            });
-
-            if (!response.ok) {
-                var errorResult = await parseApiResponse(response);
-                throw new Error(errorResult.message);
-            }
-            if (!response.body) {
-                throw new Error('当前浏览器不支持流式生成');
-            }
-
-            var reader = response.body.getReader();
-            var decoder = new TextDecoder('utf-8');
-            var buffer = '';
-
-            function handleEvent(eventText) {
-                var text = parseSseEvent(eventText);
-                if (!text) {
-                    return;
+            for (var attempt = 0; attempt < maxAttempts; attempt++) {
+                if (attempt > 0) {
+                    received = false;
+                    resultText.textContent = '连接中断，正在重新生成...';
+                    resultStatus.textContent = '正在重新连接';
+                    await delay(1000 * Math.pow(2, attempt - 1));
                 }
-                received = true;
-                resultText.textContent += text;
-                resultText.scrollTop = resultText.scrollHeight;
-            }
-
-            function consumeEvents(flush) {
-                while (true) {
-                    var boundary = buffer.match(/\r?\n\r?\n/);
-                    if (!boundary) {
-                        break;
+                try {
+                    await window.SseClient.stream('/api/ai/host-script', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            gameName: activeGame.name,
+                            style: styleSelect.value,
+                            story: storyInput.value.trim(),
+                            rules: activeGame.rules
+                        })
+                    }, {
+                        fetcher: window.AuthSession.fetch,
+                        onToken: function (text) {
+                            if (!received) {
+                                received = true;
+                                resultText.textContent = '';
+                            }
+                            resultText.textContent += text;
+                            resultText.scrollTop = resultText.scrollHeight;
+                        }
+                    });
+                    break;
+                } catch (streamError) {
+                    if (!streamError.retryable || attempt === maxAttempts - 1) {
+                        throw streamError;
                     }
-                    var eventText = buffer.slice(0, boundary.index);
-                    buffer = buffer.slice(boundary.index + boundary[0].length);
-                    handleEvent(eventText);
                 }
-                if (flush && buffer.trim()) {
-                    handleEvent(buffer);
-                    buffer = '';
-                }
-            }
-
-            try {
-                while (true) {
-                    var result = await reader.read();
-                    if (result.done) {
-                        break;
-                    }
-                    buffer += decoder.decode(result.value, { stream: true });
-                    consumeEvents(false);
-                }
-                buffer += decoder.decode();
-                consumeEvents(true);
-            } finally {
-                reader.releaseLock();
             }
 
             if (!received) {

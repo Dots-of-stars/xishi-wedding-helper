@@ -1,14 +1,15 @@
 # 囍事帮
 
-面向婚礼筹备场景的全栈管理系统，将任务协作、礼金账本、游戏主持助手和 AI 对话整合到同一个工作台。项目重点展示了 JWT 鉴权、角色隔离、AI Tool Calling、SSE 流式输出和 Docker 部署。
+前后端分离的婚礼筹备管理系统。Spring Boot 提供 JWT 鉴权 API，Vite 原生前端独立构建和部署。项目重点展示了 JWT、角色隔离、AI Tool Calling、SSE 流式输出、反向代理和 Docker 部署。
 
 ## 核心能力
 
-- 多角色工作台：新郎、新娘、兄弟姐妹、父母和总管拥有不同入口与权限。
+- 多角色工作台：新郎、新娘、兄弟姐妹、父母和管理员拥有不同入口与权限。
 - JWT 无状态鉴权：由后端从 Token 中解析身份，不再信任前端传入的 `role`。
 - 任务协作：按负责人隔离任务，支持状态筛选、临期提醒和移动端卡片布局。
 - 礼金账本：仅父母角色可读写，AI 工具调用同样执行服务端权限校验。
 - AI 智能助手：对接 DeepSeek，支持多角色 System Prompt、Tool Calling 和 SSE 流式回复。
+- SSE 使用 `token / ping / error` 事件、心跳和前端指数退避重试，提升移动网络稳定性。
 - AI 智能导演：根据游戏、主持风格和新人故事生成婚礼主持词，并支持浏览器中文语音播报。
 - 手机号能力：注册、验证码登录和手机号绑定，验证码按用途隔离并以哈希形式存储。
 - 部署配置：Docker 多阶段构建、MySQL 8、Flyway、环境变量和容器健康检查。
@@ -17,14 +18,49 @@
 
 | 层级 | 技术 |
 | --- | --- |
-| 后端 | Java 17、Spring Boot、Spring MVC、Spring WebFlux |
+| 后端 | Java 17、Spring Boot、Spring MVC、Spring WebFlux、REST API |
 | AI | Spring AI、DeepSeek OpenAI-compatible API |
 | 数据 | MySQL 8、Spring Data JPA、Flyway |
 | 安全 | Spring Security、JWT、BCrypt |
-| 前端 | 原生 HTML、CSS、JavaScript、Canvas、SSE、Speech Synthesis |
+| 前端 | Vite、原生 HTML、CSS、JavaScript、Canvas、SSE、Speech Synthesis |
 | 部署 | Docker、Docker Compose |
 
+## 项目结构
+
+```text
+wedding-helper/
+├── src/                  # Spring Boot 后端，仅提供 /api/**
+├── frontend/             # 独立 Vite 前端
+│   ├── src/              # JS 与 CSS
+│   ├── select-role/      # 角色选择页面
+│   ├── dashboard/        # 管理工作台
+│   ├── nginx.conf        # 生产环境静态资源与 API 代理
+│   └── Dockerfile
+├── Dockerfile            # 后端多阶段构建
+└── docker-compose.yml    # frontend + backend + MySQL
+```
+
+开发环境中 Vite 将 `/api` 代理到 Spring Boot，生产环境由前端 Nginx 代理 `/api`。Cookie 和 SSE 始终保持同源，避免跨站 Cookie 与流式代理问题。
+
 ## 快速启动
+
+### 一键启动本机分离架构
+
+Windows 下直接执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-project.ps1
+```
+
+脚本会构建最新后端和独立前端、复用现有 MySQL 数据、启动 `web + app + db` 三个容器，并输出电脑与手机访问地址。
+
+停止服务：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\stop-project.ps1
+```
+
+该命令不会删除 MySQL 数据卷。
 
 ### 1. 准备环境变量
 
@@ -48,22 +84,38 @@ Copy-Item .env.example .env
 docker compose up -d --build
 ```
 
-访问 `http://localhost:8080`。应用首次启动时会由 Flyway 创建数据库表，并替换仍使用本地演示密码的预置账号。
+访问 `http://localhost`。前端、后端和 MySQL 会分别以 `web`、`app`、`db` 服务启动。
 
 ### 3. 查看状态
 
 ```powershell
 docker compose ps
-docker compose logs -f app
+docker compose logs -f web app
 ```
 
 健康检查接口：`GET /api/health`
 
-## 本地开发
+## 前后端开发
+
+终端一启动后端：
 
 ```powershell
-./mvnw test
 ./mvnw spring-boot:run
+```
+
+终端二启动前端：
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+前端地址为 `http://localhost:5173`，Vite 自动代理到 `http://localhost:8080`。如果后端地址不同：
+
+```powershell
+$env:VITE_API_PROXY_TARGET="http://127.0.0.1:8081"
+npm run dev
 ```
 
 本地运行需要 MySQL 8，也可以通过环境变量覆盖默认连接信息。`SMS_DEV_MODE=true` 时，验证码会出现在接口调试响应和服务日志中，禁止在公网环境开启。
@@ -72,11 +124,14 @@ docker compose logs -f app
 
 | 路由 | 说明 |
 | --- | --- |
-| `/` | 新春欢迎页 |
-| `/select-role` | 身份选择与登录 |
-| `/dashboard` | 按角色渲染的管理工作台 |
+| 前端 `/` | 新春欢迎页 |
+| 前端 `/select-role/` | 身份选择与登录 |
+| 前端 `/dashboard/` | 按角色渲染的管理工作台 |
 | `/api/auth/login` | 账号密码登录 |
 | `/api/auth/register` | 注册 |
+| `/api/auth/refresh` | 使用 HttpOnly Cookie 刷新 Access Token |
+| `/api/auth/logout` | 退出并使旧 Token 失效 |
+| `/api/auth/session` | 获取当前登录身份 |
 | `/api/ai/agent/stream` | 登录用户 AI 流式对话 |
 | `/api/ai/host-script` | AI 生成婚礼主持词 |
 | `/api/gifts` | 父母专属礼金账本 |
@@ -84,10 +139,14 @@ docker compose logs -f app
 
 ## 安全设计
 
-- JWT Payload 只保存身份声明，接口权限始终在后端重新校验。
+- Access Token 有效期 15 分钟且只保存在页面内存中，Refresh Token 使用 HttpOnly Cookie。
+- 每次认证都会读取数据库中的最新角色、显示姓名和 `token_version`，退出后旧 Token 立即失效。
 - 密码使用 BCrypt，短信验证码也以哈希形式存储。
 - 礼金、任务和 AI 工具均基于 `SecurityContext` 获取真实身份。
+- 任务归属使用 `owner_member_id`，姓名只作为展示快照。
 - CORS 来源可配置，默认不开放任意域名。
+- 公开注册仅支持兄弟姐妹和普通亲友，核心角色账号只能由系统预置。
+- AI、登录和短信接口提供 IP、账号或手机号维度的服务端限流。
 - 生产环境默认不返回短信调试验证码。
 - Docker 应用容器使用非 root 用户运行。
 
@@ -95,8 +154,8 @@ docker compose logs -f app
 
 ```powershell
 ./mvnw test
-node --check src/main/resources/static/app.js
-node --check src/main/resources/static/chat.js
+cd frontend
+npm run build
 ```
 
 测试覆盖任务与礼金服务、接口鉴权、JWT、AI Tool 权限和公开 AI 接口。

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="welcome-body">
     <div class="welcome-grain" aria-hidden="true"></div>
@@ -29,7 +29,7 @@
 
         <section class="welcome-center" aria-label="进入囍事帮">
             <div class="joy-halo" aria-hidden="true"></div>
-            <a class="joy-gate" id="joy-gate" href="/select-role" aria-label="新春欢乐，进入角色选择">
+            <a class="joy-gate" id="joy-gate" href="/select-role/" aria-label="新春欢乐，进入角色选择">
                 <span class="joy-character">新</span>
                 <span class="joy-character">春</span>
                 <span class="joy-character">欢</span>
@@ -132,7 +132,9 @@
         </form>
     </aside>
 
-    <script>
+        <script type="module">
+            import '/src/sse-client.js';
+
         (function () {
             var gate = document.getElementById('joy-gate');
             var fab = document.getElementById('welcome-ai-fab');
@@ -219,73 +221,32 @@
                 }
 
                 try {
-                    var response = await fetch('/api/ai/public-chat', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'text/event-stream'
-                        },
-                        body: JSON.stringify({ message: message })
-                    });
-                    if (!response.ok) {
-                        var errorBody = {};
+                    var maxAttempts = 3;
+                    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+                        if (attempt > 0) {
+                            hasReceivedText = false;
+                            replyBubble.replaceChildren();
+                            replyBubble.textContent = '正在重新连接...';
+                            await new Promise(function (resolve) {
+                                window.setTimeout(resolve, 1000 * Math.pow(2, attempt - 1));
+                            });
+                        }
                         try {
-                            errorBody = await response.json();
-                        } catch (error) {
-                            errorBody = {};
-                        }
-                        throw new Error(errorBody.message || '迎宾小助手暂时不在线');
-                    }
-                    if (!response.body) {
-                        throw new Error('当前浏览器不支持流式回复');
-                    }
-
-                    var reader = response.body.getReader();
-                    var decoder = new TextDecoder('utf-8');
-                    var buffer = '';
-
-                    function handleEvent(eventText) {
-                        var lines = eventText.split(/\r?\n/);
-                        var dataLines = [];
-                        for (var i = 0; i < lines.length; i++) {
-                            if (lines[i].indexOf('data:') === 0) {
-                                dataLines.push(lines[i].slice(5).replace(/^ /, ''));
+                            await window.SseClient.stream('/api/ai/public-chat', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({ message: message })
+                            }, {
+                                onToken: appendText
+                            });
+                            break;
+                        } catch (streamError) {
+                            if (!streamError.retryable || attempt === maxAttempts - 1) {
+                                throw streamError;
                             }
                         }
-                        if (dataLines.length > 0) {
-                            appendText(dataLines.join('\n'));
-                        }
-                    }
-
-                    function consumeEvents(flush) {
-                        while (true) {
-                            var boundary = buffer.match(/\r?\n\r?\n/);
-                            if (!boundary) {
-                                break;
-                            }
-                            var eventText = buffer.slice(0, boundary.index);
-                            buffer = buffer.slice(boundary.index + boundary[0].length);
-                            handleEvent(eventText);
-                        }
-                        if (flush && buffer.trim()) {
-                            handleEvent(buffer);
-                            buffer = '';
-                        }
-                    }
-
-                    try {
-                        while (true) {
-                            var result = await reader.read();
-                            if (result.done) {
-                                break;
-                            }
-                            buffer += decoder.decode(result.value, { stream: true });
-                            consumeEvents(false);
-                        }
-                        buffer += decoder.decode();
-                        consumeEvents(true);
-                    } finally {
-                        reader.releaseLock();
                     }
 
                     if (!hasReceivedText) {

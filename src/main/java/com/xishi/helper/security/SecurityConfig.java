@@ -39,7 +39,7 @@ public class SecurityConfig {
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             JsonMapper jsonMapper,
-            @Value("${app.cors.allowed-origins:http://localhost:8080}") String allowedOrigins) {
+            @Value("${app.cors.allowed-origins:http://localhost:5173}") String allowedOrigins) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.jsonMapper = jsonMapper;
         this.allowedOrigins = allowedOrigins;
@@ -76,31 +76,19 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(
-                                "/",
-                                "/index.html",
-                                "/select-role",
-                                "/welcome",
-                                "/dashboard",
-                                "/chat",
-                                "/*.css",
-                                "/*.js",
-                                "/*.png",
-                                "/*.jpg",
-                                "/*.jpeg",
-                                "/*.svg",
-                                "/*.ico",
-                                "/error").permitAll()
+                        .requestMatchers("/error").permitAll()
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/register",
+                                "/api/auth/refresh",
+                                "/api/auth/logout",
                                 "/api/auth/sms/send-code",
                                 "/api/auth/sms-login",
                                 "/api/ai/public-chat",
                                 "/api/health").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
-                        .anyRequest().permitAll())
+                        .anyRequest().denyAll())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -116,6 +104,7 @@ public class SecurityConfig {
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(List.of(HttpHeaders.AUTHORIZATION));
+        configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

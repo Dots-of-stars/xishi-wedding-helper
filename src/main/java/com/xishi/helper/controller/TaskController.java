@@ -24,26 +24,25 @@ public class TaskController {
     @PostMapping
     public Task createTask(@RequestBody CreateTaskRequest request) {
         AuthenticatedMember member = SecurityUtils.requireCurrentMember();
-        return taskService.createTask(new CreateTaskRequest(
-                request.title(),
+        return taskService.createTask(
+                member.memberId(),
                 member.displayName(),
-                request.dueTime()));
+                new CreateTaskRequest(
+                        request.title(),
+                        member.displayName(),
+                        request.dueTime()));
     }
 
     @GetMapping
     public List<Task> getTasks(@RequestParam(required = false) String status) {
         AuthenticatedMember member = SecurityUtils.requireCurrentMember();
-        return taskService.getTasks(member.displayName(), status);
+        return taskService.getTasks(member.memberId(), status);
     }
 
     @PatchMapping("/{id}/status")
     public Task updateTaskStatus(@PathVariable Long id,
                                  @RequestBody UpdateTaskStatusRequest request) {
         AuthenticatedMember member = SecurityUtils.requireCurrentMember();
-        Task task = taskService.getTask(id);
-        if (!member.displayName().equals(task.getOwnerName())) {
-            throw new BusinessException(403, "无权限操作该任务");
-        }
-        return taskService.updateTaskStatus(id, request);
+        return taskService.updateTaskStatus(id, member.memberId(), request);
     }
 }

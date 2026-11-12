@@ -1,5 +1,7 @@
 package com.xishi.helper.security;
 
+import com.xishi.helper.entity.Member;
+import com.xishi.helper.repository.MemberRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -21,9 +23,11 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final MemberRepository memberRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, MemberRepository memberRepository) {
         this.jwtService = jwtService;
+        this.memberRepository = memberRepository;
     }
 
     @Override
@@ -38,25 +42,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
             String token = authorization.substring(7).trim();
             try {
-                Claims claims = jwtService.parseToken(token);
-                String username = claims.get("username", String.class);
-                String role = claims.get("role", String.class);
-                String displayName = claims.get("display_name", String.class);
-                String customRole = claims.get("custom_role", String.class);
+                Claims claims = jwtService.parseAccessToken(token);
                 Number memberIdClaim = claims.get("member_id", Number.class);
+                Number versionClaim = claims.get("ver", Number.class);
                 Long memberId = memberIdClaim == null ? null : memberIdClaim.longValue();
+                Member member = memberId == null ? null : memberRepository.findById(memberId).orElse(null);
 
-                if (username != null && !username.isBlank()
-                        && role != null && !role.isBlank()
-                        && displayName != null && !displayName.isBlank()) {
+                if (member != null
+                        && versionClaim != null
+                        && member.getTokenVersion() == versionClaim.longValue()) {
                     AuthenticatedMember principal = new AuthenticatedMember(
-                            memberId, username, role, displayName,
-                            customRole == null || customRole.isBlank() ? null : customRole);
+                            member.getId(),
+                            member.getUsername(),
+                            member.getRole(),
+                            member.getName(),
+                            member.getCustomRoleTitle());
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     principal,
                                     null,
-                                    List.of(new SimpleGrantedAuthority("ROLE_" + role)));
+                                    List.of(new SimpleGrantedAuthority("ROLE_" + member.getRole())));
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }

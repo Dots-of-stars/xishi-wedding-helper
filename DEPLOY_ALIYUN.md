@@ -7,7 +7,7 @@
 - Ubuntu 22.04 LTS 或 Alibaba Cloud Linux 3
 - 2 核 CPU、4 GB 内存
 - 已安装 Docker Engine 和 Docker Compose Plugin
-- 安全组只开放 `22`、`80`、`443`；调试阶段可临时开放 `8080`
+- 安全组只开放 `22`、`80`、`443`
 
 先更新服务器并确认 Docker：
 
@@ -50,6 +50,9 @@ nano .env
 - 至少 64 个随机字符的 `JWT_SECRET`
 - DeepSeek API Key
 - 真实域名对应的 `CORS_ALLOWED_ORIGINS`
+- 通过 HTTPS 访问时设置 `JWT_REFRESH_COOKIE_SECURE=true`
+
+如果 ECS 上还要安装宿主机 Nginx 统一处理 HTTPS，建议设置 `APP_PORT=8088`，由宿主机 Nginx 转发到 `127.0.0.1:8088`。如果直接使用 Compose 前端容器，可以保持 `APP_PORT=80`。
 
 生成随机 JWT 密钥：
 
@@ -65,18 +68,19 @@ openssl rand -base64 48
 docker compose config
 docker compose up -d --build
 docker compose ps
-docker compose logs -f app
+docker compose logs -f web app
 ```
 
 本机验证：
 
 ```bash
-curl http://127.0.0.1:8080/api/health
+curl http://127.0.0.1/api/health
+curl -I http://127.0.0.1/
 ```
 
 ## 5. 配置 Nginx 和 HTTPS
 
-应用端口只应通过 Nginx 暴露。示例配置：
+`web` 容器内部已经包含 Nginx，负责前端静态文件和 `/api` 反向代理。若需要宿主机统一管理 HTTPS，可再用下面的配置转发到 `APP_PORT`：
 
 ```nginx
 server {
@@ -86,7 +90,7 @@ server {
     client_max_body_size 10m;
 
     location / {
-        proxy_pass http://127.0.0.1:8080;
+        proxy_pass http://127.0.0.1:8088;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -100,7 +104,7 @@ server {
 }
 ```
 
-`proxy_buffering off` 用于保证 SSE 打字机效果不被 Nginx 缓冲。
+这里的 `8088` 应与 `.env` 中的 `APP_PORT` 一致。`proxy_buffering off` 用于保证 SSE 打字机效果不被外层 Nginx 缓冲。
 
 申请证书后，将 HTTP 跳转到 HTTPS。建议使用 Certbot 或阿里云数字证书。
 

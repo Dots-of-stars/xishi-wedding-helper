@@ -1,6 +1,9 @@
 package com.xishi.helper.controller;
 
+import com.xishi.helper.TestMemberFactory;
+import com.xishi.helper.entity.Member;
 import com.xishi.helper.entity.Task;
+import com.xishi.helper.repository.MemberRepository;
 import com.xishi.helper.security.JwtAuthenticationFilter;
 import com.xishi.helper.security.JwtService;
 import com.xishi.helper.security.SecurityConfig;
@@ -39,6 +42,9 @@ class TaskControllerTest {
     @MockitoBean
     private TaskService taskService;
 
+    @MockitoBean
+    private MemberRepository memberRepository;
+
     @Test
     void getTasksWithoutTokenReturnsUnauthorized() throws Exception {
         mockMvc.perform(get("/api/tasks"))
@@ -52,11 +58,14 @@ class TaskControllerTest {
         Task task = new Task();
         task.setId(1L);
         task.setTitle("买喜糖");
+        task.setOwnerMemberId(1L);
         task.setOwnerName("新郎");
         task.setStatus("TODO");
 
-        when(taskService.getTasks("新郎", null)).thenReturn(List.of(task));
-        String token = jwtService.generateToken(1L, "groom", "GROOM", "新郎");
+        Member groom = TestMemberFactory.member(1L, "groom", "GROOM", "新郎");
+        when(memberRepository.findById(1L)).thenReturn(java.util.Optional.of(groom));
+        when(taskService.getTasks(1L, null)).thenReturn(List.of(task));
+        String token = jwtService.generateAccessToken(groom);
 
         mockMvc.perform(get("/api/tasks")
                         .header("Authorization", "Bearer " + token))
@@ -73,7 +82,8 @@ class TaskControllerTest {
         JwtService jwtService() {
             return new JwtService(
                     "controller-test-secret-with-at-least-thirty-two-bytes-2026",
-                    60_000);
+                    60_000,
+                    120_000);
         }
     }
 }

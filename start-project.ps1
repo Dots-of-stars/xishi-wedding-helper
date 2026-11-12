@@ -1,0 +1,224 @@
+[CmdletBinding()]
+param(
+    [int]$Port = 8080
+)
+
+$ErrorActionPreference = 'Stop'
+$projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $projectRoot
+
+$docker = Get-Command docker -ErrorAction SilentlyContinue
+if (-not $docker) {
+    $candidate = 'C:\Users\abc\AppData\Local\Programs\DockerDesktop\resources\bin\docker.exe'
+    if (Test-Path -LiteralPath $candidate) {
+        $dockerPath = $candidate
+    } else {
+        throw '未找到 Docker，请先安装并启动 Docker Desktop。'
+    }
+} else {
+    $dockerPath = $docker.Source
+}
+
+function Invoke-Docker {
+    & $dockerPath @args
+    if ($LASTEXITCODE -ne 0) {
+        throw "Docker 命令执行失败：docker $($args -join ' ')"
+    }
+}
+
+function Get-ContainerEnvironment([string]$containerName, [string]$key) {
+    $exists = & $dockerPath ps -a --filter "name=^/${containerName}$" --format '{{.Names}}'
+    if (-not $exists) {
+        return $null
+    }
+    $line = & $dockerPath inspect $containerName --format '{{range .Config.Env}}{{println .}}{{end}}' |
+        Where-Object { $_ -like "$key=*" } |
+        Select-Object -First 1
+    if (-not $line) {
+        return $null
+    }
+    return $line.Substring($key.Length + 1)
+}
+
+function Get-DotEnvValue([string]$key) {
+    $envFile = Join-Path $projectRoot '.env'
+    if (-not (Test-Path -LiteralPath $envFile)) {
+        return $null
+    }
+    $line = Get-Content -LiteralPath $envFile |
+        Where-Object { $_ -match "^\s*$([regex]::Escape($key))\s*=" } |
+        Select-Object -Last 1
+    if (-not $line) {
+        return $null
+    }
+    return (($line -split '=', 2)[1]).Trim()
+}
+
+& $dockerPath info *> $null
+if ($LASTEXITCODE -ne 0) {
+    $desktop = 'C:\Users\abc\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe'
+    if (Test-Path -LiteralPath $desktop) {
+        Start-Process -FilePath $desktop -WindowStyle Hidden
+    }
+    for ($i = 0; $i -lt 24; $i++) {
+        Start-Sleep -Seconds 5
+        & $dockerPath info *> $null
+        if ($LASTEXITCODE -eq 0) {
+            break
+        }
+    }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Docker Desktop 未能启动。'
+    }
+}
+
+$dbContainer = 'wedding-helper-db-1'
+$dbExists = & $dockerPath ps -a --filter "name=^/${dbContainer}$" --format '{{.Names}}'
+if (-not $dbExists) {
+    throw "未找到现有数据库容器 $dbContainer。请先恢复数据库或使用 docker compose 初始化数据库。"
+}
+
+Invoke-Docker start $dbContainer | Out-Null
+$networkName = (& $dockerPath inspect $dbContainer | ConvertFrom-Json).NetworkSettings.Networks.PSObject.Properties.Name |
+    Select-Object -First 1
+if (-not $networkName) {
+    throw '无法识别现有数据库的 Docker 网络。'
+}
+
+$dbUrl = Get-DotEnvValue 'DB_URL'
+if (-not $dbUrl) {
+    $dbUrl = Get-ContainerEnvironment 'wedding-helper-app-1' 'DB_URL'
+}
+if (-not $dbUrl) {
+    $dbUrl = "jdbc:mysql://${dbContainer}:3306/wedding_db?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&useUnicode=true"
+}
+
+$dbUser = Get-DotEnvValue 'DB_USERNAME'
+if (-not $dbUser) {
+    $dbUser = Get-ContainerEnvironment 'wedding-helper-app-1' 'DB_USERNAME'
+}
+if (-not $dbUser) {
+    $dbUser = 'root'
+}
+
+$dbPassword = Get-DotEnvValue 'DB_PASSWORD'
+if (-not $dbPassword) {
+    $dbPassword = Get-ContainerEnvironment 'wedding-helper-app-1' 'DB_PASSWORD'
+}
+if (-not $dbPassword) {
+    throw '无法读取数据库密码，请在本机 .env 中设置 DB_PASSWORD。'
+}
+
+$jwtSecret = Get-DotEnvValue 'JWT_SECRET'
+if (-not $jwtSecret) {
+    $jwtSecret = Get-ContainerEnvironment 'wedding-helper-app-1' 'JWT_SECRET'
+}
+if (-not $jwtSecret) {
+    $bytes = New-Object byte[] 48
+    [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+    $jwtSecret = [Convert]::ToBase64String($bytes)
+}
+
+$deepSeekKey = $env:DEEPSEEK_API_KEY
+if (-not $deepSeekKey) {
+    $deepSeekKey = Get-ContainerEnvironment 'wedding-helper-app-1' 'DEEPSEEK_API_KEY'
+}
+
+$lanAddress = Get-NetIPAddress -AddressFamily IPv4 |
+    Where-Object {
+        $_.IPAddress -notlike '127.*' -and
+        $_.IPAddress -notlike '169.254.*' -and
+        $_.InterfaceAlias -notmatch 'Loopback|vEthernet|WSL|Hyper-V'
+    } |
+    Sort-Object @{ Expression = { if ($_.InterfaceAlias -eq 'WLAN') { 0 } else { 1 } } } |
+    Select-Object -First 1 -ExpandProperty IPAddress
+
+$corsOrigins = "http://localhost:$Port,http://127.0.0.1:$Port"
+if ($lanAddress) {
+    $corsOrigins = "$corsOrigins,http://${lanAddress}:$Port"
+}
+
+Write-Host '1/5 构建最新后端...'
+& (Join-Path $projectRoot 'mvnw.cmd') -q -DskipTests package
+if ($LASTEXITCODE -ne 0) {
+    throw '后端构建失败。'
+}
+$jar = (Resolve-Path (Join-Path $projectRoot 'target/helper-0.0.1-SNAPSHOT.jar')).Path
+
+Write-Host '2/5 构建独立前端镜像...'
+Invoke-Docker build -t xishi-wedding-web:local (Join-Path $projectRoot 'frontend') | Out-Host
+
+Write-Host '3/5 替换旧应用容器...'
+& $dockerPath stop wedding-helper-app-1 *> $null
+& $dockerPath rm -f wedding-helper-web wedding-helper-api *> $null
+
+Write-Host '4/5 启动 API 和前端网关...'
+Invoke-Docker run -d `
+    --name wedding-helper-api `
+    --restart unless-stopped `
+    --network $networkName `
+    --network-alias app `
+    --entrypoint java `
+    -e "DB_URL=$dbUrl" `
+    -e "DB_USERNAME=$dbUser" `
+    -e "DB_PASSWORD=$dbPassword" `
+    -e "JWT_SECRET=$jwtSecret" `
+    -e 'JWT_REFRESH_COOKIE_SECURE=false' `
+    -e 'SPRING_PROFILES_ACTIVE=prod' `
+    -e "DEEPSEEK_API_KEY=$deepSeekKey" `
+    -e "CORS_ALLOWED_ORIGINS=$corsOrigins" `
+    -e 'SMS_DEV_MODE=false' `
+    -e 'RATE_LIMIT_TRUST_FORWARDED_HEADERS=true' `
+    -e 'TZ=Asia/Shanghai' `
+    -v "${jar}:/app/app.jar:ro" `
+    eclipse-temurin:17-jre-jammy `
+    '-XX:MaxRAMPercentage=75.0' `
+    '-Duser.timezone=Asia/Shanghai' `
+    -jar /app/app.jar | Out-Null
+
+Invoke-Docker run -d `
+    --name wedding-helper-web `
+    --restart unless-stopped `
+    --network $networkName `
+    -p "0.0.0.0:${Port}:80" `
+    xishi-wedding-web:local | Out-Null
+
+Write-Host '5/5 等待服务就绪...'
+$ready = $false
+for ($i = 0; $i -lt 30; $i++) {
+    try {
+        $health = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/health" -TimeoutSec 3
+        if ($health.code -eq 200) {
+            $ready = $true
+            break
+        }
+    } catch {
+        Start-Sleep -Seconds 2
+    }
+}
+
+if (-not $ready) {
+    & $dockerPath logs --tail=80 wedding-helper-api
+    & $dockerPath logs --tail=80 wedding-helper-web
+    throw '服务启动超时。'
+}
+
+$firewallRuleName = "囍事帮手机访问 $Port"
+$firewallRule = Get-NetFirewallRule -DisplayName $firewallRuleName -ErrorAction SilentlyContinue
+if (-not $firewallRule) {
+    $firewallCommand = "New-NetFirewallRule -DisplayName '$firewallRuleName' -Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow -Profile Any | Out-Null"
+    try {
+        Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden `
+            -ArgumentList '-NoProfile', '-Command', $firewallCommand
+    } catch {
+        Write-Host "手机无法访问时，请以管理员身份开放 TCP $Port 端口。" -ForegroundColor Yellow
+    }
+}
+
+Write-Host ''
+Write-Host '囍事帮已以分离架构启动。' -ForegroundColor Green
+Write-Host "电脑访问：http://localhost:$Port"
+if ($lanAddress) {
+    Write-Host "手机访问：http://${lanAddress}:$Port" -ForegroundColor Yellow
+}
+Write-Host '停止服务：powershell -ExecutionPolicy Bypass -File .\stop-project.ps1'

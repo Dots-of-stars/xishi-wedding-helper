@@ -1,0 +1,88 @@
+package com.xishi.helper.controller;
+
+import com.xishi.helper.repository.MemberRepository;
+import com.xishi.helper.security.AuthTokenService;
+import com.xishi.helper.security.AuthCookieService;
+import com.xishi.helper.security.ClientIpResolver;
+import com.xishi.helper.security.JwtAuthenticationFilter;
+import com.xishi.helper.security.JwtService;
+import com.xishi.helper.security.RateLimitService;
+import com.xishi.helper.security.SecurityConfig;
+import com.xishi.helper.sms.SmsVerificationService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(AuthController.class)
+@Import({
+        SecurityConfig.class,
+        JwtAuthenticationFilter.class,
+        AuthControllerTest.JwtTestConfiguration.class
+})
+class AuthControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private MemberRepository memberRepository;
+
+    @MockitoBean
+    private PasswordEncoder passwordEncoder;
+
+    @MockitoBean
+    private AuthTokenService authTokenService;
+
+    @MockitoBean
+    private SmsVerificationService smsVerificationService;
+
+    @MockitoBean
+    private RateLimitService rateLimitService;
+
+    @MockitoBean
+    private ClientIpResolver clientIpResolver;
+
+    @MockitoBean
+    private AuthCookieService authCookieService;
+
+    @Test
+    void publicRegistrationCannotCreatePrivilegedFatherAccount() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "attacker",
+                                  "displayName": "假爸爸",
+                                  "role": "FATHER",
+                                  "phone": "13800138000",
+                                  "smsCode": "123456",
+                                  "password": "12345678"
+                                }
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value(403))
+                .andExpect(jsonPath("$.message").value("该身份为系统预置账号，请直接登录"));
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class JwtTestConfiguration {
+        @Bean
+        JwtService jwtService() {
+            return new JwtService(
+                    "auth-controller-test-secret-at-least-thirty-two-bytes-2026",
+                    60_000,
+                    120_000);
+        }
+    }
+}

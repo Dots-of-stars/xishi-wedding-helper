@@ -52,6 +52,7 @@ public class InitialMemberPasswordRunner implements ApplicationRunner {
             Member member = memberRepository.findByUsername(username).orElse(null);
             if (member != null && passwordEncoder.matches(LOCAL_DEMO_PASSWORD, member.getPassword())) {
                 member.setPassword(passwordEncoder.encode(initialPassword));
+                member.setTokenVersion(member.getTokenVersion() + 1);
                 memberRepository.save(member);
                 updated++;
             }

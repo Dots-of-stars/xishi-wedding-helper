@@ -21,11 +21,15 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public Task createTask(CreateTaskRequest request) {
+    public Task createTask(Long ownerMemberId, String ownerName, CreateTaskRequest request) {
+        if (ownerMemberId == null) {
+            throw new BusinessException(401, "无法确认当前用户身份");
+        }
         Task task = new Task();
         task.setTitle(request.title());
-        task.setOwnerName(request.ownerName());
-        task.setStatus("TODO"); // 默认状态
+        task.setOwnerMemberId(ownerMemberId);
+        task.setOwnerName(ownerName);
+        task.setStatus("TODO");
         task.setCreatedAt(LocalDateTime.now());
         task.setDueTime(request.dueTime());
         return taskRepository.save(task);
@@ -35,36 +39,31 @@ public class TaskService {
     public Task createTask(
             @ToolParam(description = "任务标题") String title,
             ToolContext toolContext) {
-        String ownerName = currentDisplayName(toolContext);
-        return createTask(new CreateTaskRequest(title, ownerName));
+        return createTask(
+                currentMemberId(toolContext),
+                currentDisplayName(toolContext),
+                new CreateTaskRequest(title, currentDisplayName(toolContext)));
     }
 
     @Tool(name = "getTasks", description = "查询当前登录用户的任务列表，可按任务状态过滤")
     public List<Task> getTasksForCurrentUser(
             @ToolParam(required = false, description = "任务状态，可选") String status,
             ToolContext toolContext) {
-        return getTasks(currentDisplayName(toolContext), status);
+        return getTasks(currentMemberId(toolContext), status);
     }
 
-    public Task getTask(Long id) {
-        return taskRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "任务不存在"));
-    }
-
-    public List<Task> getTasks(String ownerName, String status) {
-        if (ownerName != null && status != null) {
-            return taskRepository.findByOwnerNameAndStatus(ownerName, status);
-        } else if (ownerName != null) {
-            return taskRepository.findByOwnerName(ownerName);
-        } else if (status != null) {
-            return taskRepository.findByStatus(status);
+    public List<Task> getTasks(Long ownerMemberId, String status) {
+        if (ownerMemberId == null) {
+            throw new BusinessException(401, "无法确认当前用户身份");
         }
-        return taskRepository.findAll();
+        if (status != null) {
+            return taskRepository.findByOwnerMemberIdAndStatus(ownerMemberId, status);
+        }
+        return taskRepository.findByOwnerMemberId(ownerMemberId);
     }
 
-    public Task updateTaskStatus(Long id, UpdateTaskStatusRequest request) {
-        Task task = taskRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "任务不存在"));
+    public Task updateTaskStatus(Long id, Long ownerMemberId, UpdateTaskStatusRequest request) {
+        Task task = requireOwnedTask(id, ownerMemberId);
         task.setStatus(request.status());
         return taskRepository.save(task);
     }
@@ -74,24 +73,37 @@ public class TaskService {
             @ToolParam(description = "任务 ID") Long id,
             @ToolParam(description = "新的任务状态") String status,
             ToolContext toolContext) {
-        requireOwnedTask(id, currentDisplayName(toolContext));
-        return updateTaskStatus(id, new UpdateTaskStatusRequest(status));
+        return updateTaskStatus(
+                id,
+                currentMemberId(toolContext),
+                new UpdateTaskStatusRequest(status));
     }
 
     @Tool(name = "deleteTask", description = "删除当前登录用户所拥有的指定任务。")
     public void deleteTaskForCurrentUser(
             @ToolParam(description = "任务 ID") Long id,
             ToolContext toolContext) {
-        Task task = requireOwnedTask(id, currentDisplayName(toolContext));
+        Task task = requireOwnedTask(id, currentMemberId(toolContext));
         taskRepository.delete(task);
     }
 
-    private Task requireOwnedTask(Long id, String displayName) {
-        Task task = getTask(id);
-        if (!displayName.equals(task.getOwnerName())) {
+    private Task requireOwnedTask(Long id, Long ownerMemberId) {
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(404, "任务不存在"));
+        if (ownerMemberId == null || !ownerMemberId.equals(task.getOwnerMemberId())) {
             throw new BusinessException(403, "无权限操作该任务");
         }
         return task;
+    }
+
+    private Long currentMemberId(ToolContext toolContext) {
+        Object memberId = toolContext == null || toolContext.getContext() == null
+                ? null
+                : toolContext.getContext().get("member_id");
+        if (memberId instanceof Number number) {
+            return number.longValue();
+        }
+        throw new BusinessException(401, "无法确认当前用户身份");
     }
 
     private String currentDisplayName(ToolContext toolContext) {

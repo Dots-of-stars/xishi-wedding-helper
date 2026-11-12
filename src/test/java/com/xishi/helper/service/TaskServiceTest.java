@@ -40,6 +40,8 @@ class TaskServiceTest {
         });
 
         Task result = taskService.createTask(
+                12L,
+                "二哥",
                 new CreateTaskRequest("确认接亲车队", "二哥", dueTime));
 
         ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
@@ -48,6 +50,7 @@ class TaskServiceTest {
 
         assertEquals(101L, result.getId());
         assertEquals("确认接亲车队", saved.getTitle());
+        assertEquals(12L, saved.getOwnerMemberId());
         assertEquals("二哥", saved.getOwnerName());
         assertEquals("TODO", saved.getStatus());
         assertEquals(dueTime, saved.getDueTime());
@@ -61,13 +64,14 @@ class TaskServiceTest {
         ownTask.setTitle("买喜糖");
         ownTask.setOwnerName("二哥");
 
-        when(taskRepository.findByOwnerName("二哥")).thenReturn(List.of(ownTask));
+        ownTask.setOwnerMemberId(12L);
+        when(taskRepository.findByOwnerMemberId(12L)).thenReturn(List.of(ownTask));
 
-        List<Task> result = taskService.getTasks("二哥", null);
+        List<Task> result = taskService.getTasks(12L, null);
 
         assertEquals(1, result.size());
         assertSame(ownTask, result.get(0));
-        verify(taskRepository).findByOwnerName("二哥");
+        verify(taskRepository).findByOwnerMemberId(12L);
         verify(taskRepository, never()).findAll();
         verify(taskRepository, never()).findByStatus(any());
     }

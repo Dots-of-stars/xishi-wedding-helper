@@ -8,9 +8,9 @@ import java.util.List;
 
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Long> {
-    List<Task> findByOwnerName(String ownerName);
+    List<Task> findByOwnerMemberId(Long ownerMemberId);
 
     List<Task> findByStatus(String status);
 
-    List<Task> findByOwnerNameAndStatus(String ownerName, String status);
+    List<Task> findByOwnerMemberIdAndStatus(Long ownerMemberId, String status);
 }

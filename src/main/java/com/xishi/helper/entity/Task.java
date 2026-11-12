@@ -32,6 +32,10 @@ public class Task {
     @Column(name = "owner_name", nullable = false, length = 50)
     private String ownerName;
 
+    /** 任务归属成员 ID，权限判断只使用该字段 */
+    @Column(name = "owner_member_id")
+    private Long ownerMemberId;
+
     /** 任务状态，自由文本，最长 20 个字符；创建时默认 {@code TODO} */
     @Size(max = 20, message = "任务状态不能超过 20 个字符")
     @Column(name = "status", length = 20)
@@ -52,6 +56,8 @@ public class Task {
     public void setTitle(String title) { this.title = title; }
     public String getOwnerName() { return ownerName; }
     public void setOwnerName(String ownerName) { this.ownerName = ownerName; }
+    public Long getOwnerMemberId() { return ownerMemberId; }
+    public void setOwnerMemberId(Long ownerMemberId) { this.ownerMemberId = ownerMemberId; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }

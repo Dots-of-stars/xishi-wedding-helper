@@ -46,6 +46,7 @@ class AiToolSecurityTest {
     @Test
     void giftToolRejectsNonParentRole() {
         ToolContext context = new ToolContext(Map.of(
+                "member_id", 22L,
                 "role", "SIBLING",
                 "display_name", "小华"));
 
@@ -68,10 +69,12 @@ class AiToolSecurityTest {
         task.setId(9L);
         task.setTitle("新娘的任务");
         task.setOwnerName("新娘");
+        task.setOwnerMemberId(21L);
         task.setStatus("TODO");
         when(taskRepository.findById(9L)).thenReturn(Optional.of(task));
 
         ToolContext context = new ToolContext(Map.of(
+                "member_id", 22L,
                 "role", "SIBLING",
                 "display_name", "小华"));
 

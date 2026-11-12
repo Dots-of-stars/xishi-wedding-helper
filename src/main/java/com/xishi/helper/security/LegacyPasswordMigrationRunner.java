@@ -45,6 +45,7 @@ public class LegacyPasswordMigrationRunner implements ApplicationRunner {
 
         for (Member member : legacyMembers) {
             member.setPassword(passwordEncoder.encode(member.getPassword()));
+            member.setTokenVersion(member.getTokenVersion() + 1);
         }
         memberRepository.saveAll(legacyMembers);
         log.info("Migrated {} legacy plaintext member password(s) to BCrypt", legacyMembers.size());

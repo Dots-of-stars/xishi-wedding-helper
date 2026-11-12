@@ -1,3 +1,6 @@
+import './auth-session.js';
+
+// 角色选择、登录与注册交互
 document.addEventListener('DOMContentLoaded', function () {
     var roleButtons = document.querySelectorAll('.role-btn');
     var authDialog = document.getElementById('login-dialog');
@@ -40,20 +43,21 @@ document.addEventListener('DOMContentLoaded', function () {
     var selectedRole = null;
     var selectedCustomRole = null;
     var cooldowns = {};
+    var selfRegisterableRoles = {
+        SIBLING: true,
+        OTHER: true
+    };
 
     function enterWorkspace(profile) {
-        localStorage.setItem('authToken', profile.token);
-        localStorage.setItem('role', profile.role);
-        localStorage.setItem('memberName', profile.displayName);
-        if (profile.customRole) {
-            localStorage.setItem('customRole', profile.customRole);
-        } else {
-            localStorage.removeItem('customRole');
-        }
-        window.location.href = '/dashboard';
+        window.AuthSession.setProfile(profile);
+        window.location.href = '/dashboard/';
     }
 
     function showMode(mode) {
+        if (mode === 'register' && selectedRole && !selfRegisterableRoles[selectedRole]) {
+            mode = 'login';
+            loginError.textContent = '该身份为系统预置账号，请直接登录';
+        }
         var forms = {
             login: loginForm,
             register: registerForm,
@@ -100,6 +104,10 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedRole = role;
         selectedCustomRole = customRole || null;
         roleNameLabel.textContent = roleName;
+        var canSelfRegister = Boolean(selfRegisterableRoles[role]);
+        registerTab.disabled = !canSelfRegister;
+        registerTab.setAttribute('aria-disabled', canSelfRegister ? 'false' : 'true');
+        registerTab.title = canSelfRegister ? '' : '该身份为系统预置账号，请直接登录';
         clearFeedback();
         loginPassword.value = '';
         registerPassword.value = '';

@@ -44,6 +44,9 @@ public class Member {
     @Column(name = "custom_role_title", length = 50)
     private String customRoleTitle;
 
+    @Column(name = "token_version", nullable = false)
+    private long tokenVersion;
+
     public Long getId() {
         return id;
     }
@@ -114,5 +117,13 @@ public class Member {
 
     public void setCustomRoleTitle(String customRoleTitle) {
         this.customRoleTitle = customRoleTitle;
+    }
+
+    public long getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void setTokenVersion(long tokenVersion) {
+        this.tokenVersion = tokenVersion;
     }
 }

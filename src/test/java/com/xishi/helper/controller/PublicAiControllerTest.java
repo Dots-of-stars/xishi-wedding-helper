@@ -1,9 +1,13 @@
 package com.xishi.helper.controller;
 
+import com.xishi.helper.repository.MemberRepository;
 import com.xishi.helper.security.JwtAuthenticationFilter;
 import com.xishi.helper.security.JwtService;
+import com.xishi.helper.security.ClientIpResolver;
+import com.xishi.helper.security.RateLimitService;
 import com.xishi.helper.security.SecurityConfig;
 import com.xishi.helper.service.AiService;
+import com.xishi.helper.service.SseStreamService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -28,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({
         SecurityConfig.class,
         JwtAuthenticationFilter.class,
+        SseStreamService.class,
         PublicAiControllerTest.JwtTestConfiguration.class
 })
 class PublicAiControllerTest {
@@ -37,6 +42,15 @@ class PublicAiControllerTest {
 
     @MockitoBean
     private AiService aiService;
+
+    @MockitoBean
+    private RateLimitService rateLimitService;
+
+    @MockitoBean
+    private ClientIpResolver clientIpResolver;
+
+    @MockitoBean
+    private MemberRepository memberRepository;
 
     @Test
     void publicChatAllowsAnonymousSseRequest() throws Exception {
@@ -61,7 +75,8 @@ class PublicAiControllerTest {
         JwtService jwtService() {
             return new JwtService(
                     "public-ai-test-secret-with-at-least-thirty-two-bytes-2026",
-                    60_000);
+                    60_000,
+                    120_000);
         }
     }
 }

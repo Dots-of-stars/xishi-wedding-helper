@@ -1,14 +1,12 @@
 package com.xishi.helper.service;
 
 import com.xishi.helper.entity.AgentTrace;
-import com.xishi.helper.repository.AgentTraceRepository;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -24,16 +22,16 @@ public class AiService {
 
     private final ChatClient chatClient;
     private final ChatClient publicChatClient;
-    private final AgentTraceRepository agentTraceRepository;
+    private final AgentTraceService agentTraceService;
 
     public AiService(ChatClient.Builder chatClientBuilder, TaskService taskService, GameService gameService,
-                     GiftService giftService, AgentTraceRepository agentTraceRepository) {
+                     GiftService giftService, AgentTraceService agentTraceService) {
         // 工具注册在 ChatClient 上，call/stream 两种方式都会经过同一套 Tool Calling 流程。
         this.publicChatClient = chatClientBuilder.clone().build();
         this.chatClient = chatClientBuilder
                 .defaultTools(taskService, gameService, giftService)
                 .build();
-        this.agentTraceRepository = agentTraceRepository;
+        this.agentTraceService = agentTraceService;
     }
 
     public Flux<String> publicChat(String message) {
@@ -74,7 +72,7 @@ public class AiService {
                 .content();
     }
 
-    public Flux<String> agent(String message, String role, String displayName) {
+    public Flux<String> agent(Long memberId, String message, String role, String displayName) {
         return Flux.defer(() -> {
             long start = System.currentTimeMillis();
             StringBuffer responseBuffer = new StringBuffer();
@@ -85,6 +83,7 @@ public class AiService {
                 .system(personaFor(normalizedRole) + "当前登录人是“" + safeDisplayName + "”，请按此身份称呼对方。")
                 .user(message)
                 .toolContext(Map.of(
+                        "member_id", memberId,
                         "role", normalizedRole,
                         "display_name", safeDisplayName))
                 .stream()
@@ -93,24 +92,19 @@ public class AiService {
             return tokenStream
                     .doOnNext(responseBuffer::append)
                     .concatWith(Mono.defer(() -> {
-                        saveTrace(normalizedRole, message, responseBuffer.toString(), System.currentTimeMillis() - start);
+                        agentTraceService.save(
+                                memberId,
+                                normalizedRole,
+                                message,
+                                responseBuffer.toString(),
+                                System.currentTimeMillis() - start);
                         return Mono.<String>empty();
                     }).subscribeOn(Schedulers.boundedElastic()));
         });
     }
 
-    private void saveTrace(String role, String message, String response, long latencyMs) {
-        AgentTrace trace = new AgentTrace();
-        trace.setUserRole(role);
-        trace.setUserMessage(message);
-        trace.setAiResponse(response);
-        trace.setLatencyMs(latencyMs);
-        trace.setCreatedAt(LocalDateTime.now());
-        agentTraceRepository.save(trace);
-    }
-
-    public List<AgentTrace> getRecentTraces(String role) {
-        return agentTraceRepository.findTop20ByUserRoleOrderByIdDesc(role);
+    public List<AgentTrace> getRecentTraces(Long memberId) {
+        return agentTraceService.getRecentTraces(memberId);
     }
 
     private String personaFor(String role) {
@@ -122,7 +116,7 @@ public class AiService {
             case "SIBLING" ->
                     BASE_PERSONA + "你正在服务兄弟姐妹。语气要轻松、活泼、接地气，像好哥们/好闺蜜，多用口语（如“交给我吧，妥妥的”）。";
             case "HOST" ->
-                    BASE_PERSONA + "你正在服务总管。干练、雷厉风行、注重效率。";
+                    BASE_PERSONA + "你正在服务管理员。干练、雷厉风行、注重效率。";
             default ->
                     BASE_PERSONA + "你正在服务宾客。礼貌、客气、乐于助人。";
         };

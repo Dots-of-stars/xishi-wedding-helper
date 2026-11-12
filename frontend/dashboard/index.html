@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>囍事帮管理系统</title>
-    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="admin-body">
     <canvas id="bg-canvas" aria-hidden="true" hidden></canvas>
 
     <aside class="admin-sidebar" id="admin-sidebar">
-        <a class="sidebar-brand" href="/dashboard">
+        <a class="sidebar-brand" href="/dashboard/">
             <span class="brand-mark">囍</span>
             <span class="brand-copy">
                 <strong>囍事帮管理系统</strong>
@@ -43,7 +43,7 @@
         </nav>
 
         <div class="sidebar-footer">
-            <a class="sidebar-home-link" href="/select-role">切换身份</a>
+            <a class="sidebar-home-link" href="/select-role/">切换身份</a>
             <p>让每一件喜事都井井有条</p>
         </div>
     </aside>
@@ -336,6 +336,6 @@
 
     <div class="toast-container" id="toast-container" aria-live="assertive" aria-atomic="true"></div>
 
-    <script src="/chat.js"></script>
+    <script type="module" src="/src/chat.js"></script>
 </body>
 </html>
