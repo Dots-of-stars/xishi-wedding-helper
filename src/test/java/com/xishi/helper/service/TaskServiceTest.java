@@ -75,4 +75,16 @@ class TaskServiceTest {
         verify(taskRepository, never()).findAll();
         verify(taskRepository, never()).findByStatus(any());
     }
+    @Test
+    void countTasksOnlyCountsCurrentOwnersTasks() {
+        long memberId = 12L;
+
+        when(taskRepository.countByOwnerMemberId(memberId))
+                .thenReturn(2L);
+
+        long result = taskService.countTasks(memberId);
+
+        assertEquals(2L, result);
+        verify(taskRepository).countByOwnerMemberId(memberId);
+    }
 }

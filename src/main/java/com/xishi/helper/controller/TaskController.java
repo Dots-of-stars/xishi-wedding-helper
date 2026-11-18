@@ -10,6 +10,7 @@ import com.xishi.helper.service.TaskService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -37,6 +38,12 @@ public class TaskController {
     public List<Task> getTasks(@RequestParam(required = false) String status) {
         AuthenticatedMember member = SecurityUtils.requireCurrentMember();
         return taskService.getTasks(member.memberId(), status);
+    }
+    @GetMapping("/count")
+    public Map<String,Long> countTasks(){
+        AuthenticatedMember member = SecurityUtils.requireCurrentMember();
+        long count = taskService.countTasks(member.memberId());
+        return Map.of("count", count);
     }
 
     @PatchMapping("/{id}/status")

@@ -61,7 +61,12 @@ public class TaskService {
         }
         return taskRepository.findByOwnerMemberId(ownerMemberId);
     }
-
+    public long countTasks(Long ownerMemberId){
+        if (ownerMemberId == null){
+            throw new BusinessException(401,"无法确认当前用户身份");
+        }
+        return taskRepository.countByOwnerMemberId(ownerMemberId);
+    }
     public Task updateTaskStatus(Long id, Long ownerMemberId, UpdateTaskStatusRequest request) {
         Task task = requireOwnedTask(id, ownerMemberId);
         task.setStatus(request.status());

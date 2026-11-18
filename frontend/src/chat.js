@@ -714,11 +714,11 @@ function initTaskPage(role, userName) {
         return (status || 'TODO').toUpperCase();
     }
 
-    function updateStats(tasks) {
+    function updateStats(tasks, serverTotal) {
         var doneCount = tasks.filter(function (task) {
             return normalizeStatus(task.status) === 'DONE';
         }).length;
-        setText('task-total', tasks.length);
+        setText('task-total', serverTotal);
         setText('task-pending', tasks.length - doneCount);
         setText('task-done', doneCount);
     }
@@ -904,7 +904,10 @@ function initTaskPage(role, userName) {
             allTasks = await requestJson('/api/tasks', {
                 headers: { 'Accept': 'application/json' }
             });
-            updateStats(allTasks);
+            var countResult = await requestJson('/api/tasks/count', {
+                headers: { 'Accept': 'application/json' }
+            });
+            updateStats(allTasks,countResult.count);
             urgentTask = selectUrgentTask(allTasks);
             updateDeadlineBanner();
             renderTasks();

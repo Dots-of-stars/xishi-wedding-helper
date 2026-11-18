@@ -75,7 +75,31 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.data[0].title").value("买喜糖"))
                 .andExpect(jsonPath("$.data[0].ownerName").value("新郎"));
     }
+    @Test
+    void getTaskCountWithoutTokenReturnsUnauthorized() throws Exception {
+        mockMvc.perform(get("/api/tasks/count"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value(401))
+                .andExpect(jsonPath("$.message").value("请先登录"));
+    }
+    @Test
+    void getTaskCountWithValidJwtReturnsCurrentMembersCount() throws Exception {
+        Member groom = TestMemberFactory.member(1L, "groom", "GROOM", "新郎");
 
+        when(memberRepository.findById(1L))
+                .thenReturn(java.util.Optional.of(groom));
+
+        when(taskService.countTasks(1L))
+                .thenReturn(2L);
+
+        String token = jwtService.generateAccessToken(groom);
+
+        mockMvc.perform(get("/api/tasks/count")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.count").value(2));
+    }
     @TestConfiguration(proxyBeanMethods = false)
     static class JwtTestConfiguration {
         @Bean
