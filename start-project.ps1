@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [int]$Port = 8080
+    [int]$Port = 8080,
+    [switch]$RemoteDebug
 )
 
 $ErrorActionPreference = 'Stop'
@@ -133,13 +134,17 @@ $lanAddress = Get-NetIPAddress -AddressFamily IPv4 |
     Sort-Object @{ Expression = { if ($_.InterfaceAlias -eq 'WLAN') { 0 } else { 1 } } } |
     Select-Object -First 1 -ExpandProperty IPAddress
 
-$corsOrigins = "http://localhost:$Port,http://127.0.0.1:$Port"
+$corsOrigins = "http://localhost:$Port,http://127.0.0.1:$Port,http://localhost:5173,http://127.0.0.1:5173"
 if ($lanAddress) {
     $corsOrigins = "$corsOrigins,http://${lanAddress}:$Port"
 }
 
+# Windows 会锁定正在被容器挂载的 JAR。必须先移除 API 容器，
+# 否则 Maven 无法覆盖 target 中的同名文件。
+& $dockerPath rm -f wedding-helper-web wedding-helper-api *> $null
+
 Write-Host '1/5 构建最新后端...'
-& (Join-Path $projectRoot 'mvnw.cmd') -q -DskipTests package
+& (Join-Path $projectRoot 'mvnw.cmd') -q clean -DskipTests package
 if ($LASTEXITCODE -ne 0) {
     throw '后端构建失败。'
 }
@@ -150,7 +155,15 @@ Invoke-Docker build -t xishi-wedding-web:local (Join-Path $projectRoot 'frontend
 
 Write-Host '3/5 替换旧应用容器...'
 & $dockerPath stop wedding-helper-app-1 *> $null
-& $dockerPath rm -f wedding-helper-web wedding-helper-api *> $null
+
+$debugPortArguments = @()
+$debugJvmArguments = @()
+if ($RemoteDebug) {
+    $debugPortArguments = @('-p', '127.0.0.1:5005:5005')
+    $debugJvmArguments = @(
+        '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005'
+    )
+}
 
 Write-Host '4/5 启动 API 和前端网关...'
 Invoke-Docker run -d `
@@ -158,6 +171,7 @@ Invoke-Docker run -d `
     --restart unless-stopped `
     --network $networkName `
     --network-alias app `
+    @debugPortArguments `
     --entrypoint java `
     -e "DB_URL=$dbUrl" `
     -e "DB_USERNAME=$dbUser" `
@@ -172,6 +186,7 @@ Invoke-Docker run -d `
     -e 'TZ=Asia/Shanghai' `
     -v "${jar}:/app/app.jar:ro" `
     eclipse-temurin:17-jre-jammy `
+    @debugJvmArguments `
     '-XX:MaxRAMPercentage=75.0' `
     '-Duser.timezone=Asia/Shanghai' `
     -jar /app/app.jar | Out-Null
@@ -220,5 +235,8 @@ Write-Host '囍事帮已以分离架构启动。' -ForegroundColor Green
 Write-Host "电脑访问：http://localhost:$Port"
 if ($lanAddress) {
     Write-Host "手机访问：http://${lanAddress}:$Port" -ForegroundColor Yellow
+}
+if ($RemoteDebug) {
+    Write-Host 'IDEA Remote JVM Debug：localhost:5005' -ForegroundColor Cyan
 }
 Write-Host '停止服务：powershell -ExecutionPolicy Bypass -File .\stop-project.ps1'
