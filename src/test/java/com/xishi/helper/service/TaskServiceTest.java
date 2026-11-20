@@ -1,7 +1,9 @@
 package com.xishi.helper.service;
 
 import com.xishi.helper.dto.CreateTaskRequest;
+import com.xishi.helper.dto.UpdateTaskStatusRequest;
 import com.xishi.helper.entity.Task;
+import com.xishi.helper.exception.BusinessException;
 import com.xishi.helper.repository.TaskRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +18,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -86,5 +89,39 @@ class TaskServiceTest {
 
         assertEquals(2L, result);
         verify(taskRepository).countByOwnerMemberId(memberId);
+    }
+
+    @Test
+    void createTaskRejectsBlankTitleBeforeDatabaseWrite() {
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> taskService.createTask(
+                        12L,
+                        "二哥",
+                        new CreateTaskRequest("   ", "二哥", null)));
+
+        assertEquals(400, exception.getCode());
+        assertEquals("任务标题不能为空", exception.getMessage());
+        verify(taskRepository, never()).save(any(Task.class));
+    }
+
+    @Test
+    void updateTaskRejectsInvalidStatusBeforeSave() {
+        Task task = new Task();
+        task.setId(1L);
+        task.setOwnerMemberId(12L);
+        task.setStatus("TODO");
+        when(taskRepository.findById(1L)).thenReturn(java.util.Optional.of(task));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> taskService.updateTaskStatus(
+                        1L,
+                        12L,
+                        new UpdateTaskStatusRequest("INVALID")));
+
+        assertEquals(400, exception.getCode());
+        assertEquals("任务状态必须为 TODO、DOING 或 DONE", exception.getMessage());
+        verify(taskRepository, never()).save(any(Task.class));
     }
 }

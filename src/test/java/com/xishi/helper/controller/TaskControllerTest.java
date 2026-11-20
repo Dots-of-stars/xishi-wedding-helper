@@ -14,6 +14,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -21,7 +22,8 @@ import java.util.List;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -100,6 +102,68 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data.count").value(2));
     }
+
+    @Test
+    void createTaskWithBlankTitleReturnsUnifiedBadRequest() throws Exception {
+        Member groom = TestMemberFactory.member(1L, "groom", "GROOM", "新郎");
+        when(memberRepository.findById(1L)).thenReturn(java.util.Optional.of(groom));
+        String token = jwtService.generateAccessToken(groom);
+
+        mockMvc.perform(post("/api/tasks")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "   ",
+                                  "dueTime": null
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.message").value("任务标题不能为空"));
+    }
+
+    @Test
+    void createTaskWithTooLongTitleReturnsBadRequest() throws Exception {
+        Member groom = TestMemberFactory.member(1L, "groom", "GROOM", "新郎");
+        when(memberRepository.findById(1L)).thenReturn(java.util.Optional.of(groom));
+        String token = jwtService.generateAccessToken(groom);
+        String body = """
+                {
+                  "title": "%s",
+                  "dueTime": null
+                }
+                """.formatted("x".repeat(256));
+
+        mockMvc.perform(post("/api/tasks")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.message").value("任务标题不能超过 255 个字符"));
+    }
+
+    @Test
+    void updateTaskWithInvalidStatusReturnsUnifiedBadRequest() throws Exception {
+        Member groom = TestMemberFactory.member(1L, "groom", "GROOM", "新郎");
+        when(memberRepository.findById(1L)).thenReturn(java.util.Optional.of(groom));
+        String token = jwtService.generateAccessToken(groom);
+
+        mockMvc.perform(patch("/api/tasks/1/status")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "status": "INVALID"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.message")
+                        .value("任务状态必须为 TODO、DOING 或 DONE"));
+    }
+
     @TestConfiguration(proxyBeanMethods = false)
     static class JwtTestConfiguration {
         @Bean

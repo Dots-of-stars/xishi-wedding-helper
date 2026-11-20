@@ -55,20 +55,32 @@ function Get-DotEnvValue([string]$key) {
     return (($line -split '=', 2)[1]).Trim()
 }
 
-& $dockerPath info *> $null
-if ($LASTEXITCODE -ne 0) {
+$dockerReady = $false
+try {
+    & $dockerPath info *> $null
+    $dockerReady = $LASTEXITCODE -eq 0
+} catch {
+    $dockerReady = $false
+}
+
+if (-not $dockerReady) {
     $desktop = 'C:\Users\abc\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe'
     if (Test-Path -LiteralPath $desktop) {
         Start-Process -FilePath $desktop -WindowStyle Hidden
     }
     for ($i = 0; $i -lt 24; $i++) {
         Start-Sleep -Seconds 5
-        & $dockerPath info *> $null
-        if ($LASTEXITCODE -eq 0) {
+        try {
+            & $dockerPath info *> $null
+            $dockerReady = $LASTEXITCODE -eq 0
+        } catch {
+            $dockerReady = $false
+        }
+        if ($dockerReady) {
             break
         }
     }
-    if ($LASTEXITCODE -ne 0) {
+    if (-not $dockerReady) {
         throw 'Docker Desktop 未能启动。'
     }
 }

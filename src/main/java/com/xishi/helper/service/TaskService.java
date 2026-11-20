@@ -3,6 +3,7 @@ package com.xishi.helper.service;
 import com.xishi.helper.dto.CreateTaskRequest;
 import com.xishi.helper.dto.UpdateTaskStatusRequest;
 import com.xishi.helper.entity.Task;
+import com.xishi.helper.entity.TaskStatus;
 import com.xishi.helper.exception.BusinessException;
 import com.xishi.helper.repository.TaskRepository;
 import org.springframework.ai.chat.model.ToolContext;
@@ -25,13 +26,17 @@ public class TaskService {
         if (ownerMemberId == null) {
             throw new BusinessException(401, "无法确认当前用户身份");
         }
+        if (ownerName == null || ownerName.isBlank()) {
+            throw new BusinessException(401, "无法确认当前用户身份");
+        }
+        String title = normalizeTitle(request == null ? null : request.title());
         Task task = new Task();
-        task.setTitle(request.title());
+        task.setTitle(title);
         task.setOwnerMemberId(ownerMemberId);
-        task.setOwnerName(ownerName);
-        task.setStatus("TODO");
+        task.setOwnerName(ownerName.trim());
+        task.setStatus(TaskStatus.TODO.name());
         task.setCreatedAt(LocalDateTime.now());
-        task.setDueTime(request.dueTime());
+        task.setDueTime(request == null ? null : request.dueTime());
         return taskRepository.save(task);
     }
 
@@ -56,20 +61,24 @@ public class TaskService {
         if (ownerMemberId == null) {
             throw new BusinessException(401, "无法确认当前用户身份");
         }
-        if (status != null) {
-            return taskRepository.findByOwnerMemberIdAndStatus(ownerMemberId, status);
+        if (status != null && !status.isBlank()) {
+            return taskRepository.findByOwnerMemberIdAndStatus(
+                    ownerMemberId,
+                    normalizeStatus(status));
         }
         return taskRepository.findByOwnerMemberId(ownerMemberId);
     }
-    public long countTasks(Long ownerMemberId){
-        if (ownerMemberId == null){
-            throw new BusinessException(401,"无法确认当前用户身份");
+
+    public long countTasks(Long ownerMemberId) {
+        if (ownerMemberId == null) {
+            throw new BusinessException(401, "无法确认当前用户身份");
         }
         return taskRepository.countByOwnerMemberId(ownerMemberId);
     }
+
     public Task updateTaskStatus(Long id, Long ownerMemberId, UpdateTaskStatusRequest request) {
         Task task = requireOwnedTask(id, ownerMemberId);
-        task.setStatus(request.status());
+        task.setStatus(normalizeStatus(request == null ? null : request.status()));
         return taskRepository.save(task);
     }
 
@@ -99,6 +108,25 @@ public class TaskService {
             throw new BusinessException(403, "无权限操作该任务");
         }
         return task;
+    }
+
+    private String normalizeTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new BusinessException(400, "任务标题不能为空");
+        }
+        String normalized = title.trim();
+        if (normalized.length() > 255) {
+            throw new BusinessException(400, "任务标题不能超过 255 个字符");
+        }
+        return normalized;
+    }
+
+    private String normalizeStatus(String status) {
+        try {
+            return TaskStatus.from(status).name();
+        } catch (IllegalArgumentException exception) {
+            throw new BusinessException(400, exception.getMessage());
+        }
     }
 
     private Long currentMemberId(ToolContext toolContext) {
