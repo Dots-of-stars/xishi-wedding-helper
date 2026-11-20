@@ -14,5 +14,5 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     List<Task> findByOwnerMemberIdAndStatus(Long ownerMemberId, String status);
 
-    long countByOwnerMemberId(Long ownerMember);
+    long countByOwnerMemberId(Long ownerMemberId);
 }

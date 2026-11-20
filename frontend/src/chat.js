@@ -907,7 +907,7 @@ function initTaskPage(role, userName) {
             var countResult = await requestJson('/api/tasks/count', {
                 headers: { 'Accept': 'application/json' }
             });
-            updateStats(allTasks,countResult.count);
+            updateStats(allTasks, countResult.count);
             urgentTask = selectUrgentTask(allTasks);
             updateDeadlineBanner();
             renderTasks();
