@@ -127,10 +127,20 @@ if (-not $jwtSecret) {
     $jwtSecret = Get-ContainerEnvironment 'wedding-helper-app-1' 'JWT_SECRET'
 }
 if (-not $jwtSecret) {
-    $bytes = New-Object byte[] 48
-    [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-    $jwtSecret = [Convert]::ToBase64String($bytes)
+    $runtimeDirectory = Join-Path $projectRoot '.runtime'
+    $jwtSecretFile = Join-Path $runtimeDirectory 'jwt-secret.txt'
+    if (Test-Path -LiteralPath $jwtSecretFile) {
+        $jwtSecret = (Get-Content -LiteralPath $jwtSecretFile -Raw).Trim()
+    } else {
+        New-Item -ItemType Directory -Path $runtimeDirectory -Force | Out-Null
+        $bytes = New-Object byte[] 48
+        [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+        $jwtSecret = [Convert]::ToBase64String($bytes)
+        [System.IO.File]::WriteAllText($jwtSecretFile, $jwtSecret)
+    }
 }
+
+$initialMemberPassword = Get-DotEnvValue 'INITIAL_MEMBER_PASSWORD'
 
 $deepSeekKey = $env:DEEPSEEK_API_KEY
 if (-not $deepSeekKey) {
@@ -155,6 +165,18 @@ if ($lanAddress) {
 # 否则 Maven 无法覆盖 target 中的同名文件。
 & $dockerPath rm -f wedding-helper-web wedding-helper-api *> $null
 
+$targetDirectory = [System.IO.Path]::GetFullPath((Join-Path $projectRoot 'target'))
+$jarOutputPath = [System.IO.Path]::GetFullPath(
+    (Join-Path $targetDirectory 'helper-0.0.1-SNAPSHOT.jar'))
+if (-not $jarOutputPath.StartsWith(
+        $targetDirectory + [System.IO.Path]::DirectorySeparatorChar,
+        [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw 'JAR 路径超出 target 目录，拒绝继续。'
+}
+if (Test-Path -LiteralPath $jarOutputPath -PathType Container) {
+    Remove-Item -LiteralPath $jarOutputPath -Recurse -Force
+}
+
 Write-Host '1/5 构建最新后端...'
 & (Join-Path $projectRoot 'mvnw.cmd') -q clean -DskipTests package
 if ($LASTEXITCODE -ne 0) {
@@ -163,18 +185,30 @@ if ($LASTEXITCODE -ne 0) {
 $jar = (Resolve-Path (Join-Path $projectRoot 'target/helper-0.0.1-SNAPSHOT.jar')).Path
 
 Write-Host '2/5 构建独立前端镜像...'
-Invoke-Docker build -t xishi-wedding-web:local (Join-Path $projectRoot 'frontend') | Out-Host
+try {
+    Invoke-Docker build -t xishi-wedding-web:local (Join-Path $projectRoot 'frontend') | Out-Host
+} catch {
+    & $dockerPath image inspect xishi-wedding-web:local *> $null
+    if ($LASTEXITCODE -ne 0) {
+        throw
+    }
+    Write-Warning 'Docker 镜像仓库不可用，复用本地已构建的前端镜像。'
+}
 
 Write-Host '3/5 替换旧应用容器...'
 & $dockerPath stop wedding-helper-app-1 *> $null
 
 $debugPortArguments = @()
 $debugJvmArguments = @()
+$initialPasswordArguments = @()
 if ($RemoteDebug) {
     $debugPortArguments = @('-p', '127.0.0.1:5005:5005')
     $debugJvmArguments = @(
         '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005'
     )
+}
+if ($initialMemberPassword) {
+    $initialPasswordArguments = @('-e', "INITIAL_MEMBER_PASSWORD=$initialMemberPassword")
 }
 
 Write-Host '4/5 启动 API 和前端网关...'
@@ -184,6 +218,7 @@ Invoke-Docker run -d `
     --network $networkName `
     --network-alias app `
     @debugPortArguments `
+    @initialPasswordArguments `
     --entrypoint java `
     -e "DB_URL=$dbUrl" `
     -e "DB_USERNAME=$dbUser" `
@@ -193,7 +228,7 @@ Invoke-Docker run -d `
     -e 'SPRING_PROFILES_ACTIVE=prod' `
     -e "DEEPSEEK_API_KEY=$deepSeekKey" `
     -e "CORS_ALLOWED_ORIGINS=$corsOrigins" `
-    -e 'SMS_DEV_MODE=false' `
+    -e 'SMS_DEV_MODE=true' `
     -e 'RATE_LIMIT_TRUST_FORWARDED_HEADERS=true' `
     -e 'TZ=Asia/Shanghai' `
     -v "${jar}:/app/app.jar:ro" `

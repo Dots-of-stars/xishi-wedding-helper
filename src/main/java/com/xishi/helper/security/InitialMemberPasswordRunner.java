@@ -22,7 +22,13 @@ public class InitialMemberPasswordRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(InitialMemberPasswordRunner.class);
     private static final String LOCAL_DEMO_PASSWORD = "888888";
-    private static final List<String> PRELOADED_USERNAMES = List.of("groom", "bride", "sibling");
+    private static final List<String> PRELOADED_USERNAMES = List.of(
+            "groom",
+            "bride",
+            "sibling",
+            "father",
+            "mother",
+            "host");
 
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
