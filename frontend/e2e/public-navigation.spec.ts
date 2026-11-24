@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test';
+import {
+    mockPublicCouple,
+    mockUnauthenticated
+} from './api-mocks';
+
+test('welcome enters role selection without a full document reload', async ({ page }) => {
+    await mockPublicCouple(page);
+    await page.goto('/');
+    await expect(page.locator('.welcome-title')).toBeVisible();
+
+    await page.locator('.joy-gate').click({ force: true });
+
+    await expect(page).toHaveURL(/\/select-role$/);
+    await expect(page.getByText('核心新人')).toBeVisible();
+    expect(await page.evaluate(
+        () => performance.getEntriesByType('navigation').length
+    )).toBe(1);
+});
+
+test('unauthenticated dashboard returns to role selection', async ({ page }) => {
+    await mockPublicCouple(page);
+    await mockUnauthenticated(page);
+
+    await page.goto('/dashboard');
+
+    await expect(page).toHaveURL(/\/select-role\?redirect=/);
+    await expect(page.locator('.home-title')).toBeVisible();
+});

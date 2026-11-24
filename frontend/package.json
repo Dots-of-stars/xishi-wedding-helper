@@ -8,14 +8,22 @@
     "typecheck": "vue-tsc --noEmit",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
     "baseline": "node scripts/measure-baseline.mjs",
     "smoke": "node scripts/smoke-spa.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "@vitejs/plugin-vue": "^6.0.11",
+    "@vitest/coverage-v8": "^5.1.1",
+    "jsdom": "^31.0.1",
     "typescript": "^6.0.3",
     "vite": "^7.0.0",
+    "vitest": "^5.1.1",
     "vue-tsc": "^3.3.14"
   },
   "dependencies": {

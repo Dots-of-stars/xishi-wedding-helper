@@ -1,62 +1,131 @@
 # 囍事帮
 
-前后端分离的婚礼筹备管理系统。Spring Boot 提供 JWT 鉴权 API，Vue 3 单页应用独立构建和部署。项目重点展示 JWT、角色隔离、AI Tool Calling、SSE 流式输出、前端状态管理、反向代理和 Docker 部署。
+面向婚礼筹备场景的多角色协作系统。后端使用 Spring Boot、Spring Security、Spring AI 和 MySQL，前端使用 Vue 3、TypeScript、Vue Router、Pinia 与 Vite，通过 Docker Compose 完成一键部署。
 
-## 核心能力
+项目不只展示页面，还重点处理了真实业务中的权限隔离、AI Tool Calling、流式响应、移动端体验和数据库迁移。
 
-- 多角色工作台：新郎、新娘、兄弟姐妹、父母和管理员拥有不同入口与权限。
-- JWT 无状态鉴权：由后端从 Token 中解析身份，不再信任前端传入的 `role`。
-- 任务协作：按负责人隔离任务，支持状态筛选、临期提醒和移动端卡片布局。
-- 礼金账本：仅父母角色可读写，AI 工具调用同样执行服务端权限校验。
-- AI 智能助手：对接 DeepSeek，支持多角色 System Prompt、Tool Calling 和 SSE 流式回复。
-- 新人动态背景：GROOM / BRIDE 专属 Canvas 粒子、心形汇聚、花瓣与蝴蝶动画。
-- 长辈模式：放大字号与点击热区，并自动关闭高成本动画。
-- SSE 使用 `token / error` 命名事件和 `:connected / :heartbeat` 注释帧，配合前端指数退避重试，提升移动网络稳定性。
-- AI 智能导演：根据游戏、主持风格和新人故事生成婚礼主持词，并支持浏览器中文语音播报。
-- 手机号能力：注册、验证码登录和手机号绑定，验证码按用途隔离并以哈希形式存储。
-- 部署配置：Docker 多阶段构建、MySQL 8、Flyway、环境变量和容器健康检查。
+## 核心亮点
+
+- **真实权限边界**：JWT 只携带成员 ID 和版本，后端每次请求回查数据库角色；前端角色不参与接口授权。
+- **多角色工作台**：新人、兄弟姐妹、父母、管理员和亲友拥有不同菜单、任务范围和页面能力。
+- **AI Agent**：DeepSeek 支持多角色 System Prompt、Tool Calling 和 SSE 流式回复。
+- **AI Tool 二次鉴权**：模型不能修改服务端 ToolContext；礼金、任务工具在 Java 内部再次校验角色和数据所有权。
+- **流式体验优化**：token 按 `requestAnimationFrame` 批量提交，支持心跳、空闲超时、取消、指数退避和智能滚动。
+- **移动端优先**：任务卡片自适应网格、倒计时横幅、长辈模式、悬浮 AI 助手。
+- **新人 Canvas 背景**：新郎银白粒子汇聚心形，新娘粉色花瓣与蝴蝶；支持设备密度、帧率和动画偏好降级。
+- **数据库可信迁移**：Flyway 历史版本不可变，真实 MySQL 8 全量迁移验证。
+- **完整质量门禁**：JUnit、Vitest、Playwright、GitHub Actions。
+
+## 架构
+
+```mermaid
+flowchart LR
+    Browser["Vue 3 SPA"] --> Nginx["Nginx 同源入口"]
+    Nginx --> API["Spring Boot /api"]
+    API --> Security["JWT + Spring Security"]
+    API --> AI["Spring AI / DeepSeek"]
+    API --> MySQL[("MySQL 8 + Flyway")]
+```
+
+详细鉴权、SSE、Tool Calling 与部署时序见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
+## 功能
+
+### 认证与角色
+
+- 账号密码登录。
+- 手机号验证码注册、登录和绑定。
+- Access Token 仅保存在 Pinia 内存。
+- Refresh Token 使用 HttpOnly、SameSite=Strict Cookie。
+- 页面刷新自动续签。
+- 退出后递增 `token_version`，使旧 Token 立即失效。
+- 旧 `/select-role/`、`/dashboard/`、`/chat` 链接兼容。
+
+### 任务
+
+- 按 `owner_member_id` 隔离任务。
+- 状态筛选、统计、创建、乐观完成。
+- 24 小时内到期任务红色横幅。
+- 全站共享一个倒计时时钟。
+- 完成后局部更新，失败自动回滚。
+
+### 礼金
+
+- 仅 `FATHER`、`MOTHER` 可进入。
+- 后端计算总额和笔数。
+- 提交前二次确认。
+- Controller 和 AI Tool 都执行服务端角色校验。
+
+### 游戏与 AI 主持词
+
+- 游戏库来自 MySQL。
+- 支持欢快、走心、唯美三种主持风格。
+- 支持新人故事输入和 SSE 主持词生成。
+- 浏览器中文语音播报。
+
+### 体验
+
+- 悬浮 AI 助手抽屉。
+- 流式文本智能滚动，上翻历史不抢滚动位置。
+- 长辈模式持久化，字号和点击热区增大，动画停止。
+- Canvas 在页面隐藏、减少动画偏好和长辈模式下降级。
 
 ## 技术栈
 
 | 层级 | 技术 |
 | --- | --- |
-| 后端 | Java 17、Spring Boot、Spring MVC、Spring WebFlux、REST API |
-| AI | Spring AI、DeepSeek OpenAI-compatible API |
+| 后端 | Java 17、Spring Boot 4、Spring MVC、Spring WebFlux |
+| AI | Spring AI、DeepSeek OpenAI-compatible API、Tool Calling、SSE |
 | 数据 | MySQL 8、Spring Data JPA、Flyway |
-| 安全 | Spring Security、JWT、BCrypt |
-| 前端 | Vue 3、TypeScript、Vue Router、Pinia、Vite、SSE、Canvas、Speech Synthesis |
-| 部署 | Docker、Docker Compose |
+| 安全 | Spring Security、JWT、BCrypt、HttpOnly Refresh Cookie |
+| 前端 | Vue 3、TypeScript、Vue Router、Pinia、Vite、Canvas |
+| 测试 | JUnit 5、Mockito、MockMvc、Vitest、Playwright |
+| 部署 | Docker、Docker Compose、Nginx |
 
 ## 项目结构
 
 ```text
 wedding-helper/
-├── src/                  # Spring Boot 后端，仅提供 /api/**
-├── frontend/             # Vue 3 单入口前端
-│   ├── src/
-│   │   ├── api/          # 统一 API Client 与错误解析
-│   │   ├── router/       # SPA 路由与鉴权守卫
-│   │   ├── stores/       # Pinia 认证状态
-│   │   └── views/        # 欢迎、身份、工作台页面
-│   ├── nginx.conf        # SPA fallback 与 API 代理
-│   └── Dockerfile
-├── Dockerfile            # 后端多阶段构建
-└── docker-compose.yml    # frontend + backend + MySQL
+├── src/main/java/                   # Spring Boot API
+├── src/main/resources/db/           # Flyway MySQL 迁移
+├── src/test/                        # 后端单元与接口测试
+├── frontend/
+│   ├── src/api/                     # API Client 与领域接口
+│   ├── src/stores/                  # Pinia 状态
+│   ├── src/composables/             # SSE、倒计时、智能滚动
+│   ├── src/components/              # 任务、礼金、游戏、AI、Canvas
+│   ├── src/views/                   # 欢迎、登录、工作台外壳
+│   ├── e2e/                         # Playwright E2E
+│   └── scripts/                     # 性能基线与真实环境 Smoke
+├── docs/                            # 架构、API、性能、迁移文档
+├── .github/workflows/ci.yml         # CI 质量门禁
+└── docker-compose.yml
 ```
 
-开发环境中 Vite 将 `/api` 代理到 Spring Boot，生产环境由前端 Nginx 代理 `/api`。Cookie 和 SSE 始终保持同源，避免跨站 Cookie 与流式代理问题。
+## 一键启动
 
-## 快速启动
+### 前置要求
 
-### 一键启动本机分离架构
+- Docker Desktop
+- `.env` 文件
 
-Windows 下直接执行：
+```powershell
+Copy-Item .env.example .env
+```
+
+至少配置：
+
+- `MYSQL_ROOT_PASSWORD`
+- `MYSQL_PASSWORD`
+- `INITIAL_MEMBER_PASSWORD`
+- `JWT_SECRET`
+- `DEEPSEEK_API_KEY`：使用真实 AI 时必填
+
+Windows 一键启动：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start-project.ps1
 ```
-
-脚本会构建最新后端和独立前端、复用现有 MySQL 数据、启动 `web + app + db` 三个容器，并输出电脑与手机访问地址。
 
 停止服务：
 
@@ -64,111 +133,90 @@ powershell -ExecutionPolicy Bypass -File .\start-project.ps1
 powershell -ExecutionPolicy Bypass -File .\stop-project.ps1
 ```
 
-该命令不会删除 MySQL 数据卷。
+停止命令不会删除 MySQL 数据卷。不要随意执行 `docker compose down -v`。
 
-### 1. 准备环境变量
+生产环境入口：
 
-```powershell
-Copy-Item .env.example .env
+```text
+http://localhost
 ```
 
-打开 `.env`，至少填写以下变量：
-
-- `MYSQL_ROOT_PASSWORD`
-- `MYSQL_PASSWORD`
-- `INITIAL_MEMBER_PASSWORD`
-- `JWT_SECRET`
-- `DEEPSEEK_API_KEY`（需要 AI 功能时）
-
-公网部署还应收紧 `CORS_ALLOWED_ORIGINS`，并配置真实短信网关。`.env` 已被 Git 和 Docker 构建上下文忽略。
-
-### 2. 启动服务
-
-```powershell
-docker compose up -d --build
-```
-
-访问 `http://localhost`。前端、后端和 MySQL 会分别以 `web`、`app`、`db` 服务启动。
-
-### 3. 查看状态
-
-```powershell
-docker compose ps
-docker compose logs -f web app
-```
-
-健康检查接口：`GET /api/health`
-
-## 前后端开发
-
-终端一启动后端：
-
-```powershell
-./mvnw spring-boot:run
-```
-
-终端二启动前端：
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-前端地址为 `http://localhost:5173`，Vite 自动代理到 `http://localhost:8080`。如果后端地址不同：
-
-```powershell
-$env:VITE_API_PROXY_TARGET="http://127.0.0.1:8081"
-npm run dev
-```
-
-本地运行需要 MySQL 8，也可以通过环境变量覆盖默认连接信息。`SMS_DEV_MODE=true` 时，验证码会出现在接口调试响应和服务日志中，禁止在公网环境开启。
+本机分离开发时，前端为 `http://localhost:5173`，后端为 `http://localhost:8080`。
 
 ## 主要路由
 
-| 路由 | 说明 |
+| 路径 | 说明 |
 | --- | --- |
-| 前端 `/` | 新春欢迎页 |
-| 前端 `/select-role` | 身份选择、密码登录、注册和短信登录 |
-| 前端 `/dashboard` | 受保护的角色化工作台 |
-| 旧 `/select-role/`、`/dashboard/` | 自动规范化为无尾斜杠路径 |
-| `/api/auth/login` | 账号密码登录 |
-| `/api/auth/register` | 注册 |
-| `/api/auth/refresh` | 使用 HttpOnly Cookie 刷新 Access Token |
-| `/api/auth/logout` | 退出并使旧 Token 失效 |
-| `/api/auth/session` | 获取当前登录身份 |
-| `/api/ai/agent/stream` | 登录用户 AI 流式对话 |
-| `/api/ai/host-script` | AI 生成婚礼主持词 |
-| `/api/gifts` | 父母专属礼金账本 |
-| `/api/games` | 登录用户可用的婚礼游戏库 |
-| `/api/tasks` | 按当前用户隔离的任务接口，可选 `page/size` 分页 |
+| `/` | 新春欢迎页 |
+| `/select-role` | 身份选择、登录、注册和短信登录 |
+| `/dashboard/tasks` | 任务管理 |
+| `/dashboard/gifts` | 父母礼金账本 |
+| `/dashboard/games` | 游戏中心与 AI 主持词 |
+| `/api/auth/*` | 登录、刷新、退出、会话 |
+| `/api/tasks` | 当前成员任务 |
+| `/api/gifts` | 父母礼金账本 |
+| `/api/games` | 婚礼游戏库 |
+| `/api/ai/agent/stream` | 登录态 AI SSE |
+| `/api/ai/host-script` | AI 主持词 SSE |
 
-任务分页、礼金汇总、会话字段与错误格式见 [docs/API_CONTRACT.md](docs/API_CONTRACT.md)。
-
-## 安全设计
-
-- Access Token 有效期 15 分钟且只保存在页面内存中，Refresh Token 使用 HttpOnly Cookie。
-- 每次认证都会读取数据库中的最新角色、显示姓名和 `token_version`，退出后旧 Token 立即失效。
-- 密码使用 BCrypt，短信验证码也以哈希形式存储。
-- 礼金、任务和 AI 工具均基于 `SecurityContext` 获取真实身份。
-- 任务归属使用 `owner_member_id`，姓名只作为展示快照。
-- CORS 来源可配置，默认不开放任意域名。
-- 公开注册仅支持兄弟姐妹和普通亲友，核心角色账号只能由系统预置。
-- AI、登录和短信接口提供 IP、账号或手机号维度的服务端限流。
-- 生产环境默认不返回短信调试验证码。
-- Docker 应用容器使用非 root 用户运行。
+完整接口契约见 [docs/API_CONTRACT.md](docs/API_CONTRACT.md)。
 
 ## 测试
 
+### 后端
+
 ```powershell
 ./mvnw test
-cd frontend
-npm run build
 ```
 
-测试覆盖任务与礼金服务、接口鉴权、JWT、AI Tool 权限和公开 AI 接口。
+当前结果：
 
-前端类型检查和构建：
+```text
+49 tests
+48 passed
+1 MySQL integration test skipped by default
+```
+
+### 真实 MySQL 8 迁移
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\verify-mysql-migrations.ps1
+```
+
+迁移约定见 [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md)。
+
+### 前端单元测试
+
+```powershell
+cd frontend
+npm test
+npm run test:coverage
+```
+
+当前结果：
+
+```text
+9 test files
+15 tests passed
+Core logic line coverage: 66.43%
+```
+
+### Playwright E2E
+
+```powershell
+cd frontend
+npm run test:e2e
+```
+
+当前结果：
+
+```text
+5 E2E tests passed
+```
+
+覆盖欢迎页 Router、无登录拦截、登录、父母礼金和非父母路由拦截。
+
+### 构建与类型检查
 
 ```powershell
 cd frontend
@@ -176,31 +224,78 @@ npm run typecheck
 npm run build
 ```
 
-真实 MySQL 8 迁移验证：
+### 真实环境浏览器 Smoke
+
+需要临时 Refresh Cookie，凭据只通过环境变量传入：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\verify-mysql-migrations.ps1
+$env:SMOKE_BASE_URL="http://127.0.0.1:8080"
+$env:SMOKE_REFRESH_COOKIE="<temporary-cookie>"
+$env:SMOKE_EXPECTED_ROLE="GROOM"
+$env:SMOKE_EXPECT_CANVAS="true"
+$env:SMOKE_EXPECT_AI="true"
+npm run smoke
 ```
 
-该脚本使用一次性 MySQL 容器验证全部 Flyway 脚本、表结构、索引、外键和预置数据，不会操作现有业务数据库。迁移版本约定见 [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md)。
+覆盖登录恢复、任务创建与完成、游戏详情、礼金、Canvas、长辈模式、AI 抽屉和真实流式回复。
 
-前端性能基线：
+## 性能
+
+已完成 Vue 重构前、阶段 1、阶段 2、阶段 3 的可重复基线。
+
+| 指标 | Before | Vue 阶段 3 |
+| --- | ---: | ---: |
+| 欢迎页桌面 Load | 85.6 ms | 48.7 ms |
+| 身份页桌面 Load | 87.4 ms | 48.3 ms |
+| 欢迎页手机 Load | 352.0 ms | 152.5 ms |
+| `dist` gzip | 39,297 B | 93,242 B |
+| 页面入口 | 3 个 HTML | 1 个 HTML |
+
+初始体积增加来自 Vue、Router、Pinia 和新业务组件，但页面改为按路由懒加载。完整数据与测量方法见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)，SSE、Canvas 和长辈模式策略见 [docs/EXPERIENCE.md](docs/EXPERIENCE.md)。
+
+重新生成基线：
 
 ```powershell
 cd frontend
 npm run baseline
 ```
 
-基线结果与 Vue 重构前后对比见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
+## 安全设计
 
-前端架构和迁移边界见 [docs/FRONTEND_MIGRATION.md](docs/FRONTEND_MIGRATION.md)。
+- 后端从 `SecurityContext` 获取真实身份。
+- 任务权限只使用 `owner_member_id`。
+- 礼金权限在 Controller 和 Tool 内部双重校验。
+- JWT 每次请求检查数据库 `token_version`。
+- Access Token 不存 localStorage。
+- Refresh Cookie 使用 HttpOnly、SameSite=Strict、限制 Path。
+- 短信验证码按用途隔离并以 BCrypt 哈希保存。
+- 登录、短信、公共 AI 和成员 AI 接口均有限流。
+- 全局异常不向客户端暴露 Java 堆栈。
+- 生产环境要求 HTTPS 和 `JWT_REFRESH_COOKIE_SECURE=true`。
 
-SSE、智能滚动、Canvas 降级和长辈模式策略见 [docs/EXPERIENCE.md](docs/EXPERIENCE.md)。
+## CI
 
-## 阿里云部署
+[.github/workflows/ci.yml](.github/workflows/ci.yml) 包含：
 
-详细步骤见 [DEPLOY_ALIYUN.md](DEPLOY_ALIYUN.md)。建议使用 ECS + Docker Compose，并通过 Nginx 和 HTTPS 域名对外访问，不要直接将数据库端口暴露到公网。
+1. 后端 JUnit/Mockito/MockMvc 测试。
+2. MySQL 8 Service Container + Flyway 全量迁移。
+3. 前端 TypeScript、Vitest、覆盖率与生产构建。
+4. Playwright Chromium E2E。
 
-## 说明
+## 已知限制
 
-这是一个用于学习和个人展示的完整项目。公网演示前请替换所有演示密码和密钥，并定期备份 MySQL 数据卷。
+- 限流当前是单实例内存实现，多副本部署需要 Redis。
+- 尚未接入真实短信网关的供应商签名校验和回执状态。
+- Canvas 和 SSE 尚未接入 APM，性能和异常依赖浏览器基线及服务日志。
+- 生产部署仍需补充域名、HTTPS、备份监控和密钥轮换流程。
+
+## 文档
+
+- [架构](docs/ARCHITECTURE.md)
+- [测试策略](docs/TESTING.md)
+- [API 契约](docs/API_CONTRACT.md)
+- [前端迁移](docs/FRONTEND_MIGRATION.md)
+- [体验策略](docs/EXPERIENCE.md)
+- [性能基线](docs/PERFORMANCE.md)
+- [数据库迁移](docs/DATABASE_MIGRATIONS.md)
+- [阿里云部署](DEPLOY_ALIYUN.md)

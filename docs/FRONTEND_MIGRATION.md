@@ -61,6 +61,8 @@
 cd frontend
 npm run typecheck
 npm run build
+npm test
+npm run test:e2e
 npm run baseline
 ```
 
