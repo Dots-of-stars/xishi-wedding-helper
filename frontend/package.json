@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "baseline": "node scripts/measure-baseline.mjs"
   },
   "devDependencies": {
     "vite": "^7.0.0"
