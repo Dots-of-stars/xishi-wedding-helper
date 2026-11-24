@@ -162,6 +162,14 @@ npm run build
 
 测试覆盖任务与礼金服务、接口鉴权、JWT、AI Tool 权限和公开 AI 接口。
 
+真实 MySQL 8 迁移验证：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\verify-mysql-migrations.ps1
+```
+
+该脚本使用一次性 MySQL 容器验证全部 Flyway 脚本、表结构、索引、外键和预置数据，不会操作现有业务数据库。迁移版本约定见 [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md)。
+
 ## 阿里云部署
 
 详细步骤见 [DEPLOY_ALIYUN.md](DEPLOY_ALIYUN.md)。建议使用 ECS + Docker Compose，并通过 Nginx 和 HTTPS 域名对外访问，不要直接将数据库端口暴露到公网。
