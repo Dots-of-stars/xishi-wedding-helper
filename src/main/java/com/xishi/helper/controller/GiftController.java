@@ -1,6 +1,7 @@
 package com.xishi.helper.controller;
 
 import com.xishi.helper.dto.CreateGiftRequest;
+import com.xishi.helper.dto.GiftLedgerResponse;
 import com.xishi.helper.entity.GiftRecord;
 import com.xishi.helper.exception.BusinessException;
 import com.xishi.helper.security.AuthenticatedMember;
@@ -37,12 +38,12 @@ public class GiftController {
     }
 
     @GetMapping
-    public ResponseEntity<Object> getGifts() {
+    public GiftLedgerResponse getGifts() {
         AuthenticatedMember member = SecurityUtils.requireCurrentMember();
         if (!giftService.isParentRole(member.role())) {
             throw new BusinessException(403, "无权限访问礼金账本");
         }
 
-        return ResponseEntity.ok(giftService.getGiftRecords(member.role()));
+        return giftService.getGiftLedger(member.role());
     }
 }

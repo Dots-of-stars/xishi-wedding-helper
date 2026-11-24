@@ -1,7 +1,9 @@
 package com.xishi.helper.service;
 
 import com.xishi.helper.dto.CreateTaskRequest;
+import com.xishi.helper.dto.TaskPageResponse;
 import com.xishi.helper.dto.UpdateTaskStatusRequest;
+import com.xishi.helper.dto.UpdateTaskRequest;
 import com.xishi.helper.entity.Task;
 import com.xishi.helper.exception.BusinessException;
 import com.xishi.helper.repository.TaskRepository;
@@ -11,6 +13,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -123,5 +129,57 @@ class TaskServiceTest {
         assertEquals(400, exception.getCode());
         assertEquals("任务状态必须为 TODO、DOING 或 DONE", exception.getMessage());
         verify(taskRepository, never()).save(any(Task.class));
+    }
+
+    @Test
+    void getTasksPageOnlyQueriesCurrentOwnersTasks() {
+        Task ownTask = new Task();
+        ownTask.setId(2L);
+        ownTask.setTitle("确认接亲路线");
+        ownTask.setOwnerMemberId(12L);
+        PageRequest expectedPage = PageRequest.of(0, 10);
+        when(taskRepository.findByOwnerMemberId(eq(12L), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(ownTask), expectedPage, 1));
+
+        TaskPageResponse result = taskService.getTasksPage(12L, null, 0, 10);
+
+        assertEquals(1, result.content().size());
+        assertEquals(1, result.total());
+        assertEquals(0, result.page());
+        assertEquals(10, result.size());
+        assertEquals(1, result.totalPages());
+        verify(taskRepository).findByOwnerMemberId(eq(12L), any(Pageable.class));
+        verify(taskRepository, never()).findAll(any(Pageable.class));
+    }
+
+    @Test
+    void updateTaskRejectsAnotherMembersTask() {
+        Task otherMembersTask = new Task();
+        otherMembersTask.setId(3L);
+        otherMembersTask.setOwnerMemberId(99L);
+        when(taskRepository.findById(3L)).thenReturn(java.util.Optional.of(otherMembersTask));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> taskService.updateTask(
+                        3L,
+                        12L,
+                        new UpdateTaskRequest("试图越权修改", null)));
+
+        assertEquals(403, exception.getCode());
+        assertEquals("无权限操作该任务", exception.getMessage());
+        verify(taskRepository, never()).save(any(Task.class));
+    }
+
+    @Test
+    void deleteTaskRemovesOnlyTheOwnedTask() {
+        Task ownTask = new Task();
+        ownTask.setId(4L);
+        ownTask.setOwnerMemberId(12L);
+        when(taskRepository.findById(4L)).thenReturn(java.util.Optional.of(ownTask));
+
+        taskService.deleteTask(4L, 12L);
+
+        verify(taskRepository).delete(ownTask);
     }
 }

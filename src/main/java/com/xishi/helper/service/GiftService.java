@@ -1,6 +1,7 @@
 package com.xishi.helper.service;
 
 import com.xishi.helper.dto.CreateGiftRequest;
+import com.xishi.helper.dto.GiftLedgerResponse;
 import com.xishi.helper.entity.GiftRecord;
 import com.xishi.helper.exception.BusinessException;
 import com.xishi.helper.repository.GiftRecordRepository;
@@ -53,6 +54,14 @@ public class GiftService {
     public List<GiftRecord> getGiftRecords(String role) {
         assertParentRole(role);
         return giftRecordRepository.findAllByOrderByCreatedAtDesc();
+    }
+
+    public GiftLedgerResponse getGiftLedger(String role) {
+        List<GiftRecord> records = getGiftRecords(role);
+        return new GiftLedgerResponse(
+                records,
+                calculateTotal(records),
+                records.size());
     }
 
     public BigDecimal calculateTotal(List<GiftRecord> records) {

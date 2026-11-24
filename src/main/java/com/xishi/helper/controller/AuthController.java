@@ -152,10 +152,12 @@ public class AuthController {
     public SessionProfileResponse session() {
         AuthenticatedMember member = SecurityUtils.requireCurrentMember();
         return new SessionProfileResponse(
+                member.memberId(),
                 member.username(),
                 member.role(),
                 member.displayName(),
-                member.customRole());
+                member.customRole(),
+                member.accessTokenExpiresAt());
     }
 
     private String normalizeUsername(String username) {

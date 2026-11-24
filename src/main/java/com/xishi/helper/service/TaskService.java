@@ -1,7 +1,9 @@
 package com.xishi.helper.service;
 
 import com.xishi.helper.dto.CreateTaskRequest;
+import com.xishi.helper.dto.TaskPageResponse;
 import com.xishi.helper.dto.UpdateTaskStatusRequest;
+import com.xishi.helper.dto.UpdateTaskRequest;
 import com.xishi.helper.entity.Task;
 import com.xishi.helper.entity.TaskStatus;
 import com.xishi.helper.exception.BusinessException;
@@ -9,6 +11,8 @@ import com.xishi.helper.repository.TaskRepository;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -76,10 +80,55 @@ public class TaskService {
         return taskRepository.countByOwnerMemberId(ownerMemberId);
     }
 
+    public TaskPageResponse getTasksPage(
+            Long ownerMemberId,
+            String status,
+            Integer page,
+            Integer size) {
+        if (ownerMemberId == null) {
+            throw new BusinessException(401, "无法确认当前用户身份");
+        }
+        int pageNumber = page == null ? 0 : page;
+        int pageSize = size == null ? 20 : size;
+        if (pageNumber < 0) {
+            throw new BusinessException(400, "页码不能小于 0");
+        }
+        if (pageSize < 1 || pageSize > 100) {
+            throw new BusinessException(400, "每页数量必须在 1 到 100 之间");
+        }
+
+        PageRequest pageRequest = PageRequest.of(pageNumber, pageSize);
+        Page<Task> tasks = status == null || status.isBlank()
+                ? taskRepository.findByOwnerMemberId(ownerMemberId, pageRequest)
+                : taskRepository.findByOwnerMemberIdAndStatus(
+                        ownerMemberId,
+                        normalizeStatus(status),
+                        pageRequest);
+        return new TaskPageResponse(
+                tasks.getContent(),
+                tasks.getTotalElements(),
+                tasks.getNumber(),
+                tasks.getSize(),
+                tasks.getTotalPages(),
+                tasks.hasNext());
+    }
+
+    public Task updateTask(Long id, Long ownerMemberId, UpdateTaskRequest request) {
+        Task task = requireOwnedTask(id, ownerMemberId);
+        task.setTitle(normalizeTitle(request == null ? null : request.title()));
+        task.setDueTime(request == null ? null : request.dueTime());
+        return taskRepository.save(task);
+    }
+
     public Task updateTaskStatus(Long id, Long ownerMemberId, UpdateTaskStatusRequest request) {
         Task task = requireOwnedTask(id, ownerMemberId);
         task.setStatus(normalizeStatus(request == null ? null : request.status()));
         return taskRepository.save(task);
+    }
+
+    public void deleteTask(Long id, Long ownerMemberId) {
+        Task task = requireOwnedTask(id, ownerMemberId);
+        taskRepository.delete(task);
     }
 
     @Tool(name = "updateTaskStatus", description = "更新当前登录用户所拥有任务的状态。如果不知道任务 ID，请先调用 getTasks 查询。")

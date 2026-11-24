@@ -1,6 +1,7 @@
 package com.xishi.helper.service;
 
 import com.xishi.helper.dto.CreateGiftRequest;
+import com.xishi.helper.dto.GiftLedgerResponse;
 import com.xishi.helper.entity.GiftRecord;
 import com.xishi.helper.exception.BusinessException;
 import com.xishi.helper.repository.GiftRecordRepository;
@@ -76,5 +77,23 @@ class GiftServiceTest {
                 0,
                 new BigDecimal("1800.50")
                         .compareTo(giftService.calculateTotal(List.of(first, second))));
+    }
+
+    @Test
+    void fatherReceivesLedgerSummaryWithoutFrontendRecalculation() {
+        GiftRecord first = new GiftRecord();
+        first.setGuestName("李阿姨");
+        first.setAmount(new BigDecimal("1200.00"));
+        GiftRecord second = new GiftRecord();
+        second.setGuestName("王叔叔");
+        second.setAmount(new BigDecimal("600.50"));
+        when(giftRecordRepository.findAllByOrderByCreatedAtDesc())
+                .thenReturn(List.of(first, second));
+
+        GiftLedgerResponse ledger = giftService.getGiftLedger("FATHER");
+
+        assertEquals(2, ledger.count());
+        assertEquals(0, new BigDecimal("1800.50").compareTo(ledger.total()));
+        assertEquals(2, ledger.records().size());
     }
 }

@@ -966,21 +966,24 @@ function initGiftLedger() {
                 throw new Error(result.message);
             }
 
-            var gifts = result.data || [];
-            renderGifts(gifts);
+            var ledger = result.data || {};
+            var gifts = Array.isArray(ledger) ? ledger : (ledger.records || []);
+            renderGifts(gifts, ledger.total, ledger.count);
         } catch (error) {
             showToast(error.message || '礼金记录加载失败，请稍后重试。');
             giftState.textContent = error.message || '礼金记录加载失败，请稍后重试。';
         }
     }
 
-    function renderGifts(gifts) {
-        var total = gifts.reduce(function (sum, gift) {
+    function renderGifts(gifts, serverTotal, serverCount) {
+        var computedTotal = gifts.reduce(function (sum, gift) {
             return sum + Number(gift.amount || 0);
         }, 0);
+        var total = typeof serverTotal === 'number' ? serverTotal : computedTotal;
+        var count = typeof serverCount === 'number' ? serverCount : gifts.length;
 
         setText('gift-total', formatCurrency(total));
-        setText('gift-count', gifts.length);
+        setText('gift-count', count);
         giftList.replaceChildren();
 
         if (gifts.length === 0) {

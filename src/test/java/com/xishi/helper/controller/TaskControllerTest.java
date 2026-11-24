@@ -1,6 +1,8 @@
 package com.xishi.helper.controller;
 
 import com.xishi.helper.TestMemberFactory;
+import com.xishi.helper.dto.TaskPageResponse;
+import com.xishi.helper.dto.UpdateTaskRequest;
 import com.xishi.helper.entity.Member;
 import com.xishi.helper.entity.Task;
 import com.xishi.helper.repository.MemberRepository;
@@ -20,10 +22,15 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -162,6 +169,94 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.code").value(400))
                 .andExpect(jsonPath("$.message")
                         .value("任务状态必须为 TODO、DOING 或 DONE"));
+    }
+
+    @Test
+    void getTasksWithPaginationReturnsCompatiblePageEnvelope() throws Exception {
+        Member groom = TestMemberFactory.member(1L, "groom", "GROOM", "新郎");
+        Task task = new Task();
+        task.setId(8L);
+        task.setTitle("确认主桌名单");
+        task.setOwnerMemberId(1L);
+        task.setOwnerName("新郎");
+        task.setStatus("TODO");
+        TaskPageResponse page = new TaskPageResponse(
+                List.of(task),
+                1,
+                0,
+                10,
+                1,
+                false);
+
+        when(memberRepository.findById(1L)).thenReturn(java.util.Optional.of(groom));
+        when(taskService.getTasksPage(1L, null, 0, 10)).thenReturn(page);
+        String token = jwtService.generateAccessToken(groom);
+
+        mockMvc.perform(get("/api/tasks")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].id").value(8))
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.page").value(0))
+                .andExpect(jsonPath("$.data.size").value(10))
+                .andExpect(jsonPath("$.data.hasNext").value(false));
+    }
+
+    @Test
+    void getTasksWithNonNumericPageReturnsUnifiedBadRequest() throws Exception {
+        Member groom = TestMemberFactory.member(1L, "groom", "GROOM", "新郎");
+        when(memberRepository.findById(1L)).thenReturn(java.util.Optional.of(groom));
+        String token = jwtService.generateAccessToken(groom);
+
+        mockMvc.perform(get("/api/tasks")
+                        .param("page", "not-a-number")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.message").value("请求参数格式不正确：page"));
+    }
+
+    @Test
+    void putTaskUpdatesOnlyTheCurrentMembersTask() throws Exception {
+        Member groom = TestMemberFactory.member(1L, "groom", "GROOM", "新郎");
+        Task updated = new Task();
+        updated.setId(8L);
+        updated.setTitle("确认主桌名单和座位");
+        updated.setOwnerMemberId(1L);
+        updated.setOwnerName("新郎");
+        updated.setStatus("TODO");
+        when(memberRepository.findById(1L)).thenReturn(java.util.Optional.of(groom));
+        when(taskService.updateTask(eq(8L), eq(1L), any(UpdateTaskRequest.class)))
+                .thenReturn(updated);
+        String token = jwtService.generateAccessToken(groom);
+
+        mockMvc.perform(put("/api/tasks/8")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "确认主桌名单和座位",
+                                  "dueTime": "2026-12-01T18:30:00"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(8))
+                .andExpect(jsonPath("$.data.title").value("确认主桌名单和座位"));
+    }
+
+    @Test
+    void deleteTaskUsesCurrentMemberAndReturnsNoContent() throws Exception {
+        Member groom = TestMemberFactory.member(1L, "groom", "GROOM", "新郎");
+        when(memberRepository.findById(1L)).thenReturn(java.util.Optional.of(groom));
+        String token = jwtService.generateAccessToken(groom);
+
+        mockMvc.perform(delete("/api/tasks/8")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNoContent());
+
+        verify(taskService).deleteTask(8L, 1L);
     }
 
     @TestConfiguration(proxyBeanMethods = false)

@@ -56,7 +56,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             member.getUsername(),
                             member.getRole(),
                             member.getName(),
-                            member.getCustomRoleTitle());
+                            member.getCustomRoleTitle(),
+                            claims.getExpiration().toInstant());
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     principal,
