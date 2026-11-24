@@ -8,6 +8,8 @@ const refreshCookie = process.env.SMOKE_REFRESH_COOKIE;
 const expectedRole = process.env.SMOKE_EXPECTED_ROLE || 'SIBLING';
 const expectGifts = process.env.SMOKE_EXPECT_GIFTS === 'true';
 const giftGuestName = process.env.SMOKE_GIFT_GUEST || '';
+const expectCanvas = process.env.SMOKE_EXPECT_CANVAS === 'true';
+const expectAiReply = process.env.SMOKE_EXPECT_AI === 'true';
 
 if (!refreshCookie) {
     throw new Error('SMOKE_REFRESH_COOKIE is required');
@@ -184,6 +186,7 @@ async function main() {
     );
 
     let client;
+    let canvasFps = null;
     try {
         const activePort = await waitForFile(join(userDataDirectory, 'DevToolsActivePort'));
         const remotePort = Number(activePort.trim().split(/\r?\n/)[0]);
@@ -275,6 +278,104 @@ async function main() {
                 `location.pathname === '/dashboard/tasks' && document.body.innerText.includes('全部任务')`
             ),
             '刷新页面后保持登录'
+        );
+
+        if (expectCanvas) {
+            await waitForState(
+                () => evaluate(
+                    client,
+                    `(() => {
+                        const canvas = document.querySelector('canvas.festive-canvas');
+                        return Boolean(canvas && !canvas.hidden);
+                    })()`
+                ),
+                '新人角色 Canvas 背景启动'
+            );
+            canvasFps = await evaluate(
+                client,
+                `new Promise((resolve) => {
+                    let frames = 0;
+                    const startedAt = performance.now();
+                    function sample(time) {
+                        frames += 1;
+                        if (time - startedAt >= 1500) {
+                            resolve(frames * 1000 / (time - startedAt));
+                            return;
+                        }
+                        requestAnimationFrame(sample);
+                    }
+                    requestAnimationFrame(sample);
+                })`
+            );
+            await evaluate(
+                client,
+                `document.querySelector('.vue-elder-toggle')?.click()`
+            );
+            await waitForState(
+                () => evaluate(
+                    client,
+                    `(() => {
+                        const canvas = document.querySelector('canvas.festive-canvas');
+                        return document.documentElement.classList.contains('elder-mode')
+                            && Boolean(canvas && canvas.hidden);
+                    })()`
+                ),
+                '长辈模式关闭 Canvas 动画'
+            );
+            await evaluate(
+                client,
+                `document.querySelector('.vue-elder-toggle')?.click()`
+            );
+            await waitForState(
+                () => evaluate(
+                    client,
+                    `(() => {
+                        const canvas = document.querySelector('canvas.festive-canvas');
+                        return !document.documentElement.classList.contains('elder-mode')
+                            && Boolean(canvas && !canvas.hidden);
+                    })()`
+                ),
+                '退出长辈模式后恢复 Canvas'
+            );
+        }
+
+        await evaluate(client, `document.querySelector('.assistant-fab')?.click()`);
+        await waitForState(
+            () => evaluate(client, `Boolean(document.querySelector('.assistant-drawer'))`),
+            '悬浮 AI 助手抽屉打开'
+        );
+        if (expectAiReply) {
+            await evaluate(
+                client,
+                `(() => {
+                    const input = document.querySelector('.assistant-drawer input');
+                    const valueSetter = Object.getOwnPropertyDescriptor(
+                        HTMLInputElement.prototype,
+                        'value'
+                    ).set;
+                    valueSetter.call(input, '你好，请用一句话祝新婚快乐');
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    document.querySelector('.assistant-drawer form').requestSubmit();
+                })()`
+            );
+            await waitForState(
+                () => evaluate(
+                    client,
+                    `(() => {
+                        const replies = document.querySelectorAll(
+                            '.assistant-messages article.assistant'
+                        );
+                        const text = replies[replies.length - 1]?.innerText || '';
+                        return text.length > 12 && !text.includes('连接中断');
+                    })()`
+                ),
+                'AI 助手返回流式内容',
+                45000
+            );
+        }
+        await evaluate(
+            client,
+            `document.querySelector('.assistant-drawer header button')?.click()`
         );
 
         await evaluate(
@@ -419,6 +520,10 @@ async function main() {
             gameCenterLoadsAndOpens: true,
             giftsRouteBlockedForRole: expectGifts ? false : true,
             giftRecordCreated: expectGifts,
+            festiveCanvasAndElderMode: expectCanvas,
+            canvasFps: canvasFps === null ? null : Math.round(canvasFps),
+            floatingAssistantDrawer: true,
+            streamingAiReply: expectAiReply,
             legacyTrailingSlashRedirects: true
         }, null, 2));
     } finally {

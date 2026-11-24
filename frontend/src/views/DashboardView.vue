@@ -2,6 +2,9 @@
 import { computed, ref } from 'vue';
 import { RouterLink, RouterView, useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import { useUiStore } from '../stores/ui';
+import FestiveCanvas from '../components/decor/FestiveCanvas.vue';
+import ChatAssistant from '../components/ai/ChatAssistant.vue';
 
 interface MenuItem {
     path: string;
@@ -12,7 +15,14 @@ interface MenuItem {
 
 const router = useRouter();
 const auth = useAuthStore();
+const ui = useUiStore();
 const loggingOut = ref(false);
+const isGroomBackground = computed(() => (
+    auth.role === 'GROOM' && !ui.elderMode
+));
+const isBrideBackground = computed(() => (
+    auth.role === 'BRIDE' && !ui.elderMode
+));
 
 const pageTitle = computed(() => {
     if (auth.role === 'GROOM' || auth.role === 'BRIDE') {
@@ -86,7 +96,14 @@ async function logout(): Promise<void> {
 </script>
 
 <template>
-    <div class="vue-dashboard">
+    <FestiveCanvas :role="auth.role" />
+    <div
+        class="vue-dashboard"
+        :class="{
+            'is-groom-bg': isGroomBackground,
+            'is-bride-bg': isBrideBackground,
+            'is-elder-mode': ui.elderMode
+        }">
         <aside class="vue-sidebar">
             <div class="vue-brand">
                 <span class="vue-brand-mark">囍</span>
@@ -128,7 +145,17 @@ async function logout(): Promise<void> {
                     <p>WEDDING COMMAND CENTER</p>
                     <h1>{{ pageTitle }}</h1>
                 </div>
-                <span class="vue-role-badge">{{ roleLabel }}</span>
+                <div class="vue-header-actions">
+                    <button
+                        class="vue-elder-toggle"
+                        :class="{ 'is-active': ui.elderMode }"
+                        type="button"
+                        :aria-pressed="ui.elderMode"
+                        @click="ui.toggleElderMode">
+                        {{ ui.elderMode ? '标准模式' : '长辈模式' }}
+                    </button>
+                    <span class="vue-role-badge">{{ roleLabel }}</span>
+                </div>
             </header>
 
             <RouterView v-slot="{ Component }">
@@ -138,6 +165,7 @@ async function logout(): Promise<void> {
             </RouterView>
         </main>
     </div>
+    <ChatAssistant />
 </template>
 
 <style scoped>
@@ -149,6 +177,32 @@ async function logout(): Promise<void> {
     background:
         radial-gradient(circle at 85% 5%, rgba(211, 47, 47, 0.12), transparent 28rem),
         #f7f3ed;
+}
+
+.vue-dashboard.is-groom-bg,
+.vue-dashboard.is-bride-bg {
+    background: transparent;
+}
+
+.vue-dashboard.is-groom-bg {
+    color: #eef6ff;
+}
+
+.vue-dashboard.is-groom-bg .vue-dashboard-header h1 {
+    color: #f3f8ff;
+    text-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+.vue-dashboard.is-groom-bg .vue-dashboard-header p {
+    color: #b9d3ef;
+}
+
+.vue-dashboard.is-groom-bg .vue-role-badge,
+.vue-dashboard.is-groom-bg .vue-elder-toggle {
+    border-color: rgba(204, 228, 255, 0.28);
+    color: #edf6ff;
+    background: rgba(9, 20, 35, 0.62);
+    backdrop-filter: blur(8px);
 }
 
 .vue-sidebar {
@@ -310,6 +364,32 @@ async function logout(): Promise<void> {
     background: rgba(255, 255, 255, 0.72);
 }
 
+.vue-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.vue-elder-toggle {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid rgba(211, 47, 47, 0.22);
+    border-radius: 999px;
+    color: #8e0000;
+    background: rgba(255, 255, 255, 0.72);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.vue-elder-toggle.is-active {
+    color: #fff8df;
+    background: linear-gradient(135deg, #c62828, #8e0000);
+}
+
+.vue-dashboard.is-elder-mode .vue-dashboard-main {
+    font-size: 18px;
+}
+
 .module-page-enter-active,
 .module-page-leave-active {
     transition:
@@ -344,6 +424,10 @@ async function logout(): Promise<void> {
 
     .vue-logout {
         margin-top: 0;
+    }
+
+    .vue-dashboard-header {
+        display: grid;
     }
 }
 </style>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import '../sse-client.js';
+import { useSseStream } from '../composables/useSseStream';
+import { useSmartScroll } from '../composables/useSmartScroll';
 
 interface ChatMessage {
     id: number;
@@ -21,21 +22,16 @@ const messages = ref<ChatMessage[]>([
 ]);
 const chatMessages = ref<HTMLElement | null>(null);
 const inputElement = ref<HTMLInputElement | null>(null);
-const sending = ref(false);
 let nextMessageId = 2;
-
-function wait(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => {
-        window.setTimeout(resolve, milliseconds);
-    });
-}
-
-async function scrollToBottom(): Promise<void> {
-    await nextTick();
-    if (chatMessages.value) {
-        chatMessages.value.scrollTop = chatMessages.value.scrollHeight;
-    }
-}
+const {
+    streaming,
+    start: startStream
+} = useSseStream();
+const {
+    showJumpButton,
+    handleScroll,
+    scrollToLatest
+} = useSmartScroll(chatMessages);
 
 async function setChatOpen(open: boolean): Promise<void> {
     panelOpen.value = open;
@@ -47,7 +43,7 @@ async function setChatOpen(open: boolean): Promise<void> {
 
 async function sendMessage(): Promise<void> {
     const message = messageInput.value.trim();
-    if (!message || sending.value) {
+    if (!message || streaming.value) {
         return;
     }
 
@@ -57,54 +53,31 @@ async function sendMessage(): Promise<void> {
         text: message
     });
     messageInput.value = '';
-    sending.value = true;
     const reply: ChatMessage = {
         id: nextMessageId++,
         type: 'bot',
         text: ''
     };
     messages.value.push(reply);
-    await scrollToBottom();
+    await scrollToLatest();
 
     let hasReceivedText = false;
-    const appendToken = (text: string) => {
-        if (!text) {
-            return;
-        }
-        hasReceivedText = true;
-        reply.text += text;
-        void scrollToBottom();
-    };
 
     try {
-        const maxAttempts = 3;
-        for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-            if (attempt > 0) {
+        await startStream({
+            url: '/api/ai/public-chat',
+            method: 'POST',
+            body: { message },
+            onRetry() {
                 hasReceivedText = false;
                 reply.text = '正在重新连接...';
-                await wait(1000 * 2 ** (attempt - 1));
+            },
+            onBatch(text) {
+                hasReceivedText = true;
+                reply.text += text;
+                void scrollToLatest();
             }
-            try {
-                if (!window.SseClient) {
-                    throw new Error('流式客户端尚未就绪');
-                }
-                await window.SseClient.stream(
-                    '/api/ai/public-chat',
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ message })
-                    },
-                    { onToken: appendToken }
-                );
-                break;
-            } catch (error) {
-                const streamError = error as SseStreamError;
-                if (streamError.retryable === false || attempt === maxAttempts - 1) {
-                    throw streamError;
-                }
-            }
-        }
+        });
         if (!hasReceivedText) {
             reply.text = '我先去准备喜糖啦，请稍后再问呀。';
         }
@@ -113,8 +86,7 @@ async function sendMessage(): Promise<void> {
             ? error.message || '迎宾小助手暂时不在线'
             : '迎宾小助手暂时不在线';
     } finally {
-        sending.value = false;
-        await scrollToBottom();
+        await scrollToLatest();
         inputElement.value?.focus();
     }
 }
@@ -242,7 +214,7 @@ onBeforeUnmount(() => {
             <button class="welcome-chat-close" type="button" aria-label="关闭迎宾客服" @click="setChatOpen(false)">×</button>
         </header>
 
-        <div ref="chatMessages" class="welcome-chat-messages" aria-live="polite">
+        <div ref="chatMessages" class="welcome-chat-messages" aria-live="polite" @scroll.passive="handleScroll">
             <div
                 v-for="message in messages"
                 :key="message.id"
@@ -257,6 +229,13 @@ onBeforeUnmount(() => {
                     </span>
                 </div>
             </div>
+            <button
+                v-if="showJumpButton"
+                class="welcome-chat-jump"
+                type="button"
+                @click="scrollToLatest(true)">
+                回到最新
+            </button>
         </div>
 
         <form class="welcome-chat-input-row" @submit.prevent="sendMessage">
@@ -268,9 +247,32 @@ onBeforeUnmount(() => {
                 maxlength="300"
                 autocomplete="off"
                 placeholder="问问婚礼上的事...">
-            <button class="welcome-chat-send" type="submit" :disabled="sending">
-                {{ sending ? '回复中' : '发送' }}
+            <button class="welcome-chat-send" type="submit" :disabled="streaming">
+                {{ streaming ? '回复中' : '发送' }}
             </button>
         </form>
     </aside>
 </template>
+
+<style scoped>
+.welcome-chat-messages {
+    position: relative;
+}
+
+.welcome-chat-jump {
+    position: sticky;
+    bottom: 8px;
+    left: 50%;
+    display: block;
+    width: max-content;
+    margin: 8px auto 0;
+    padding: 7px 12px;
+    border: 1px solid rgba(255, 222, 130, 0.42);
+    border-radius: 999px;
+    color: #fff8df;
+    background: rgba(109, 6, 11, 0.88);
+    box-shadow: 0 8px 18px rgba(54, 5, 9, 0.22);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+}
+</style>

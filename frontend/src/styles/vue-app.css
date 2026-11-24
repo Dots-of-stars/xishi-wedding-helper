@@ -25,3 +25,46 @@
     font-size: clamp(1.2rem, 4vw, 1.8rem);
     letter-spacing: 0.18em;
 }
+
+html.elder-mode {
+    font-size: 18px;
+}
+
+body.elder-mode {
+    font-size: 18px;
+}
+
+body.elder-mode button,
+body.elder-mode input,
+body.elder-mode select,
+body.elder-mode textarea {
+    min-height: 48px;
+    font-size: 16px;
+}
+
+body.elder-mode .page-kicker,
+body.elder-mode .vue-dashboard-header > div > p,
+body.elder-mode .game-intro > span,
+body.elder-mode .welcome-eyebrow,
+body.elder-mode .home-eyebrow {
+    display: none;
+}
+
+body.elder-mode .vue-dashboard-main {
+    --elder-readable: 1;
+}
+
+body.elder-mode .task-card,
+body.elder-mode .game-card,
+body.elder-mode .gift-form-card,
+body.elder-mode .gift-list-card {
+    border-color: rgba(142, 0, 0, 0.2);
+}
+
+body.elder-mode .task-card p,
+body.elder-mode .task-card strong,
+body.elder-mode .game-card p,
+body.elder-mode .game-card small,
+body.elder-mode .gift-records small {
+    font-size: max(16px, 1rem);
+}

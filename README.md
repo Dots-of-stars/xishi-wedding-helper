@@ -9,6 +9,8 @@
 - 任务协作：按负责人隔离任务，支持状态筛选、临期提醒和移动端卡片布局。
 - 礼金账本：仅父母角色可读写，AI 工具调用同样执行服务端权限校验。
 - AI 智能助手：对接 DeepSeek，支持多角色 System Prompt、Tool Calling 和 SSE 流式回复。
+- 新人动态背景：GROOM / BRIDE 专属 Canvas 粒子、心形汇聚、花瓣与蝴蝶动画。
+- 长辈模式：放大字号与点击热区，并自动关闭高成本动画。
 - SSE 使用 `token / error` 命名事件和 `:connected / :heartbeat` 注释帧，配合前端指数退避重试，提升移动网络稳定性。
 - AI 智能导演：根据游戏、主持风格和新人故事生成婚礼主持词，并支持浏览器中文语音播报。
 - 手机号能力：注册、验证码登录和手机号绑定，验证码按用途隔离并以哈希形式存储。
@@ -192,6 +194,8 @@ npm run baseline
 基线结果与 Vue 重构前后对比见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
 
 前端架构和迁移边界见 [docs/FRONTEND_MIGRATION.md](docs/FRONTEND_MIGRATION.md)。
+
+SSE、智能滚动、Canvas 降级和长辈模式策略见 [docs/EXPERIENCE.md](docs/EXPERIENCE.md)。
 
 ## 阿里云部署
 

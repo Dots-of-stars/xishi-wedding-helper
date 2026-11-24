@@ -12,7 +12,7 @@
 - Refresh Cookie 恢复会话。
 - 旧 `/select-role/`、`/dashboard/` 路径兼容。
 
-任务、礼金和游戏中心已经组件化。AI 悬浮助手、Canvas 背景和长辈模式将在后续体验阶段继续迁移。旧 `app.js`、`chat.js` 暂留作迁移参考，不再作为页面入口。
+任务、礼金、游戏中心、悬浮 AI 助手、新人 Canvas 背景和长辈模式都已组件化。旧的 `app.js`、`chat.js`、`auth-session.js` 和全局 `sse-client.js` 已删除，避免与 Vue 状态层和流式实现形成双轨。
 
 ## 目录职责
 
@@ -28,6 +28,11 @@
 | `src/components/tasks/TaskPage.vue` | 任务统计、筛选、创建、乐观完成与共享倒计时 |
 | `src/components/gifts/GiftLedger.vue` | 礼金汇总、提交确认和记录列表 |
 | `src/components/games/GameCenter.vue` | 游戏库、主持词 SSE 与语音播报 |
+| `src/components/ai/ChatAssistant.vue` | 登录态悬浮 AI 助手与智能滚动 |
+| `src/components/decor/FestiveCanvas.vue` | 新人专属 Canvas 粒子背景与性能降级 |
+| `src/composables/useSseStream.ts` | 统一 SSE 解析、rAF 批处理、超时、取消和重试 |
+| `src/composables/useSmartScroll.ts` | 接近底部才自动跟随，上翻不抢滚动 |
+| `src/stores/ui.ts` | 持久化长辈模式 |
 
 ## 认证边界
 
@@ -35,6 +40,8 @@
 - Refresh Token 继续由后端写入 HttpOnly Cookie，路径为 `/api/auth`。
 - 页面刷新时，路由守卫调用 `ensureSession()`，通过 Refresh Cookie 恢复会话。
 - 多个请求同时遇到 401 时共享同一个刷新 Promise，刷新成功后业务请求只重试一次。
+- SSE 请求显式发送 `Accept: text/event-stream`，避免被 JSON 默认 Accept 覆盖。
+- 同一动画帧内收到的多个 token 合并为一次 Vue 更新。
 - 后端返回的 `role` 只用于界面展示和菜单选择，所有权限仍由服务端从数据库身份判断。
 
 ## 路由边界
@@ -77,3 +84,5 @@ npm run smoke
 - 任务能够创建并乐观更新为完成。
 - 游戏中心能够加载数据库游戏并打开详情。
 - 父母角色能够完成礼金二次确认和入账；其他角色无法进入礼金路由。
+- 新人角色 Canvas 正常启动，长辈模式会停止并隐藏动画。
+- 悬浮助手抽屉能够打开，真实 AI 回复可以流式写入。

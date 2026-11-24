@@ -5,6 +5,7 @@
 - [frontend-baseline.json](baselines/frontend-baseline.json)
 - [frontend-baseline-vue.json](baselines/frontend-baseline-vue.json)
 - [frontend-baseline-vue-stage2.json](baselines/frontend-baseline-vue-stage2.json)
+- [frontend-baseline-vue-stage3.json](baselines/frontend-baseline-vue-stage3.json)
 
 ## 测量方法
 
@@ -77,6 +78,24 @@ Vue 运行时和 Router 带来约 32.7 KB gzip 的初始框架成本，但换来
 | 身份页手机 Load | 115.3 ms | 108.1 ms |
 
 阶段 2 增加的体积来自任务、礼金和游戏页面按路由懒加载的独立 chunk。公共页面并没有一次性加载全部业务代码；后续可以继续通过代码分割、共享 SSE composable 和 Canvas 降级控制增量。
+
+### 阶段 3：流式、Canvas 与长辈模式
+
+| 指标 | 阶段 2 | 阶段 3 |
+| --- | ---: | ---: |
+| `dist` gzip 后总体积 | 85,774 B | 93,242 B |
+| 欢迎页桌面 Load | 44.8 ms | 48.7 ms |
+| 身份页桌面 Load | 50.8 ms | 48.3 ms |
+| 欢迎页手机 Load | 112.5 ms | 152.5 ms |
+| 身份页手机 Load | 108.1 ms | 131.7 ms |
+
+阶段 3 新增了悬浮助手、Canvas、统一 SSE composable 和动画降级逻辑。公共页面仍不加载工作台的 Canvas chunk；手机端 FCP 有波动，主要来自新增 lazily-loaded 交互代码和本地 Headless 环境调度噪声。真实业务体验的改进包括：
+
+- AI token 按 `requestAnimationFrame` 批量提交，不再逐 token 修改 DOM。
+- 用户上翻历史时停止自动吸底。
+- Canvas 在长辈模式、减少动画偏好和页面隐藏时停止。
+- Canvas 桌面最多约 68 个粒子，手机约 42 个，低于 100 个上限。
+- 低帧率时自动减少粒子数量。
 
 ## 已知交互与渲染瓶颈
 

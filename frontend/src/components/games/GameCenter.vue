@@ -6,10 +6,10 @@ import {
     ref
 } from 'vue';
 import { storeToRefs } from 'pinia';
-import { authenticatedFetch } from '../../api/client';
 import { useGameStore } from '../../stores/games';
+import { useSseStream } from '../../composables/useSseStream';
+import { useSmartScroll } from '../../composables/useSmartScroll';
 import type { GameItem } from '../../types/api';
-import '../../sse-client.js';
 
 const gameStore = useGameStore();
 const { games, loading, error } = storeToRefs(gameStore);
@@ -20,8 +20,17 @@ const story = ref('');
 const resultText = ref('');
 const resultTitle = ref('游戏规则');
 const resultStatus = ref('可直接语音播报');
-const generating = ref(false);
 const speaking = ref(false);
+const resultTextElement = ref<HTMLElement | null>(null);
+const {
+    streaming: generating,
+    start: startStream
+} = useSseStream();
+const {
+    showJumpButton,
+    handleScroll,
+    scrollToLatest
+} = useSmartScroll(resultTextElement);
 
 function gameMark(index: number): string {
     return ['音', '趣', '礼', '乐', '喜'][index % 5];
@@ -50,66 +59,40 @@ function closeGame(): void {
     dialog.value?.close();
 }
 
-function wait(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => {
-        window.setTimeout(resolve, milliseconds);
-    });
-}
-
 async function generateHostScript(): Promise<void> {
     if (!activeGame.value || generating.value) {
         return;
     }
     stopSpeech();
-    generating.value = true;
     resultTitle.value = 'AI 主持词';
     resultStatus.value = '正在捕捉婚礼画面...';
     resultText.value = '';
     let received = false;
 
     try {
-        for (let attempt = 0; attempt < 3; attempt += 1) {
-            if (attempt > 0) {
+        await startStream({
+            url: '/api/ai/host-script',
+            method: 'POST',
+            body: {
+                gameName: activeGame.value.name,
+                style: style.value,
+                story: story.value.trim(),
+                rules: activeGame.value.rules || ''
+            },
+            onRetry() {
                 received = false;
                 resultText.value = '连接中断，正在重新生成...';
                 resultStatus.value = '正在重新连接';
-                await wait(1000 * 2 ** (attempt - 1));
-            }
-            try {
-                if (!window.SseClient) {
-                    throw new Error('流式客户端尚未就绪');
+            },
+            onBatch(text) {
+                if (!received) {
+                    received = true;
+                    resultText.value = '';
                 }
-                await window.SseClient.stream(
-                    '/api/ai/host-script',
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            gameName: activeGame.value.name,
-                            style: style.value,
-                            story: story.value.trim(),
-                            rules: activeGame.value.rules || ''
-                        })
-                    },
-                    {
-                        fetcher: authenticatedFetch,
-                        onToken(text) {
-                            if (!received) {
-                                received = true;
-                                resultText.value = '';
-                            }
-                            resultText.value += text;
-                        }
-                    }
-                );
-                break;
-            } catch (streamError) {
-                const error = streamError as SseStreamError;
-                if (error.retryable === false || attempt === 2) {
-                    throw error;
-                }
+                resultText.value += text;
+                void scrollToLatest();
             }
-        }
+        });
         resultStatus.value = received
             ? '主持词已生成，可以播报'
             : 'AI 暂时没有生成主持词';
@@ -124,7 +107,7 @@ async function generateHostScript(): Promise<void> {
                 : '生成失败，请稍后重试';
         }
     } finally {
-        generating.value = false;
+        await scrollToLatest();
     }
 }
 
@@ -260,7 +243,14 @@ onBeforeUnmount(() => {
                         <h3>{{ resultTitle }}</h3>
                         <span>{{ resultStatus }}</span>
                     </header>
-                    <p>{{ resultText }}</p>
+                    <button
+                        v-if="showJumpButton"
+                        class="game-result-jump"
+                        type="button"
+                        @click="scrollToLatest(true)">
+                        回到最新
+                    </button>
+                    <p ref="resultTextElement" @scroll.passive="handleScroll">{{ resultText }}</p>
                 </section>
             </div>
         </dialog>
@@ -562,6 +552,23 @@ onBeforeUnmount(() => {
     color: #583a34;
     line-height: 1.9;
     white-space: pre-wrap;
+}
+
+.game-result {
+    position: relative;
+}
+
+.game-result-jump {
+    position: absolute;
+    right: 24px;
+    bottom: 22px;
+    padding: 7px 12px;
+    border: 1px solid rgba(142, 0, 0, 0.18);
+    border-radius: 999px;
+    color: #8e0000;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 8px 20px rgba(67, 24, 20, 0.15);
+    cursor: pointer;
 }
 
 @keyframes skeleton {

@@ -88,7 +88,9 @@ async function executeFetch(
     void ignoredRetry;
 
     const headers = new Headers(inputHeaders || {});
-    headers.set('Accept', 'application/json');
+    if (!headers.has('Accept')) {
+        headers.set('Accept', 'application/json');
+    }
 
     let requestBody: BodyInit | undefined;
     if (body instanceof FormData || body instanceof Blob || typeof body === 'string') {
