@@ -6,6 +6,7 @@ import jakarta.persistence.criteria.Predicate;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -18,6 +19,10 @@ public class GameService {
 
     public GameService(GameRepository gameRepository) {
         this.gameRepository = gameRepository;
+    }
+
+    public List<Game> getGames() {
+        return gameRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
     }
 
     @Tool(name = "getRecommendGames", description = "根据参与人数、是否有长辈、游戏标签等条件，推荐合适的婚礼娱乐游戏。推荐结果会包含所需道具和游戏规则，且均为文明安全游戏。")

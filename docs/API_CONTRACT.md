@@ -81,6 +81,28 @@ GET /api/tasks?status=TODO&page=0&size=20
 
 `POST /api/gifts` 仍返回新建的礼金记录。非父母角色返回 403。
 
+## 游戏
+
+`GET /api/games` 需要登录，按 ID 升序返回数据库中的婚礼游戏：
+
+```json
+[
+  {
+    "id": 1,
+    "name": "猜歌名",
+    "tags": "接亲,破冰,适老",
+    "minPeople": 2,
+    "maxPeople": 20,
+    "durationMin": 15,
+    "props": "手机或音箱、歌单",
+    "rules": "播放歌曲前奏并抢答",
+    "isSafe": true
+  }
+]
+```
+
+AI 主持词仍使用 `POST /api/ai/host-script` 的登录态 SSE 流。
+
 ## 错误
 
 常见错误状态：

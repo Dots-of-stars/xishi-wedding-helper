@@ -136,35 +136,48 @@ export async function request<T>(
     path: string,
     options: RequestOptions = {}
 ): Promise<T> {
-    const requiresAuth = options.auth !== false;
-    let token: string | null = null;
+    const response = options.auth === false
+        ? await executeFetch(path, options, null)
+        : await authenticatedFetch(path, options);
+    return parseResponse<T>(response);
+}
 
-    if (requiresAuth) {
-        token = authAdapter?.getAccessToken() || null;
-        if (!token) {
-            token = await authAdapter?.refresh() || null;
-        }
-        if (!token) {
-            authAdapter?.onUnauthorized();
-            throw new ApiError('登录已失效，请重新登录', 401);
-        }
+export async function authenticatedFetch(
+    input: RequestInfo | URL,
+    options: RequestOptions = {},
+    allowRetry = options.retryOnUnauthorized !== false
+): Promise<Response> {
+    const path = typeof input === 'string'
+        ? input
+        : input instanceof URL
+            ? input.toString()
+            : input.url;
+    let token = authAdapter?.getAccessToken() || null;
+    if (!token) {
+        token = await authAdapter?.refresh() || null;
+    }
+    if (!token) {
+        authAdapter?.onUnauthorized();
+        return new Response(
+            JSON.stringify({
+                code: 401,
+                message: '登录已失效，请重新登录',
+                data: null
+            }),
+            {
+                status: 401,
+                headers: { 'Content-Type': 'application/json' }
+            }
+        );
     }
 
     const response = await executeFetch(path, options, token);
-    if (
-        requiresAuth
-        && response.status === 401
-        && options.retryOnUnauthorized !== false
-    ) {
+    if (response.status === 401 && allowRetry) {
         const refreshedToken = await authAdapter?.refresh() || null;
         if (refreshedToken) {
-            return request<T>(path, {
-                ...options,
-                retryOnUnauthorized: false
-            });
+            return authenticatedFetch(path, options, false);
         }
         authAdapter?.onUnauthorized();
     }
-
-    return parseResponse<T>(response);
+    return response;
 }

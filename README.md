@@ -138,6 +138,7 @@ npm run dev
 | `/api/ai/agent/stream` | 登录用户 AI 流式对话 |
 | `/api/ai/host-script` | AI 生成婚礼主持词 |
 | `/api/gifts` | 父母专属礼金账本 |
+| `/api/games` | 登录用户可用的婚礼游戏库 |
 | `/api/tasks` | 按当前用户隔离的任务接口，可选 `page/size` 分页 |
 
 任务分页、礼金汇总、会话字段与错误格式见 [docs/API_CONTRACT.md](docs/API_CONTRACT.md)。

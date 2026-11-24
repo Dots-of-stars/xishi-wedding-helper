@@ -11,6 +11,10 @@ interface SseClientBridge {
             onToken?: (text: string, eventId?: string | null) => void;
             onEvent?: (eventName: string, data: string, eventId?: string | null) => void;
             idleTimeoutMs?: number;
+            fetcher?: (
+                input: RequestInfo | URL,
+                init?: RequestInit
+            ) => Promise<Response>;
         }
     ): Promise<{ lastEventId?: string | null; retryAfterMs?: number | null }>;
 }

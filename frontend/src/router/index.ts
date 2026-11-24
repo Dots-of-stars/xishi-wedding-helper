@@ -24,13 +24,44 @@ export const router = createRouter({
         },
         {
             path: '/dashboard',
-            name: 'dashboard',
             component: () => import('../views/DashboardView.vue'),
             meta: {
                 title: '囍事帮 · 家庭工作台',
                 bodyClass: 'dashboard-body',
                 requiresAuth: true
-            }
+            },
+            children: [
+                {
+                    path: '',
+                    redirect: '/dashboard/tasks'
+                },
+                {
+                    path: 'tasks',
+                    name: 'tasks',
+                    component: () => import('../components/tasks/TaskPage.vue'),
+                    meta: {
+                        title: '任务管理 · 囍事帮'
+                    }
+                },
+                {
+                    path: 'gifts',
+                    name: 'gifts',
+                    component: () => import('../components/gifts/GiftLedger.vue'),
+                    meta: {
+                        title: '礼金账本 · 囍事帮',
+                        allowedRoles: ['FATHER', 'MOTHER']
+                    }
+                },
+                {
+                    path: 'games',
+                    name: 'games',
+                    component: () => import('../components/games/GameCenter.vue'),
+                    meta: {
+                        title: '游戏中心 · 囍事帮',
+                        allowedRoles: ['GROOM', 'BRIDE', 'FATHER', 'MOTHER', 'HOST', 'OTHER']
+                    }
+                }
+            ]
         },
         {
             path: '/chat',
@@ -61,6 +92,12 @@ router.beforeEach(async (to) => {
     const auth = useAuthStore();
     const restored = await auth.ensureSession();
     if (restored) {
+        if (
+            to.meta.allowedRoles
+            && !to.meta.allowedRoles.includes(auth.role)
+        ) {
+            return { name: 'tasks' };
+        }
         return true;
     }
     return {

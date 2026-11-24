@@ -4,6 +4,7 @@
 
 - [frontend-baseline.json](baselines/frontend-baseline.json)
 - [frontend-baseline-vue.json](baselines/frontend-baseline-vue.json)
+- [frontend-baseline-vue-stage2.json](baselines/frontend-baseline-vue-stage2.json)
 
 ## 测量方法
 
@@ -64,6 +65,18 @@ npm run baseline
 | 页面入口 | 3 个 HTML | 1 个 HTML |
 
 Vue 运行时和 Router 带来约 32.7 KB gzip 的初始框架成本，但换来了单入口、统一路由和可维护的状态边界。
+
+### 阶段 2：核心业务页组件化
+
+| 指标 | 阶段 1 | 阶段 2 |
+| --- | ---: | ---: |
+| `dist` gzip 后总体积 | 71,987 B | 85,774 B |
+| 欢迎页桌面 Load | 42.9 ms | 44.8 ms |
+| 身份页桌面 Load | 47.5 ms | 50.8 ms |
+| 欢迎页手机 Load | 105.6 ms | 112.5 ms |
+| 身份页手机 Load | 115.3 ms | 108.1 ms |
+
+阶段 2 增加的体积来自任务、礼金和游戏页面按路由懒加载的独立 chunk。公共页面并没有一次性加载全部业务代码；后续可以继续通过代码分割、共享 SSE composable 和 Canvas 降级控制增量。
 
 ## 已知交互与渲染瓶颈
 

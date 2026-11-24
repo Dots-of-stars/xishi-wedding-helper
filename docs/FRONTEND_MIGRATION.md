@@ -12,7 +12,7 @@
 - Refresh Cookie 恢复会话。
 - 旧 `/select-role/`、`/dashboard/` 路径兼容。
 
-任务、礼金、游戏和 AI 悬浮助手页面将在后续阶段继续组件化。旧 `app.js`、`chat.js` 暂留作迁移参考，不再作为页面入口。
+任务、礼金和游戏中心已经组件化。AI 悬浮助手、Canvas 背景和长辈模式将在后续体验阶段继续迁移。旧 `app.js`、`chat.js` 暂留作迁移参考，不再作为页面入口。
 
 ## 目录职责
 
@@ -24,7 +24,10 @@
 | `src/api/auth.ts` | 登录、注册、短信、会话和公开信息接口 |
 | `src/views/WelcomeView.vue` | 欢迎页与公开迎宾助手 |
 | `src/views/LoginView.vue` | 身份卡片、登录、注册和短信登录 |
-| `src/views/DashboardView.vue` | 工作台外壳、角色菜单和任务数量联调 |
+| `src/views/DashboardView.vue` | 工作台外壳、角色菜单和嵌套路由 |
+| `src/components/tasks/TaskPage.vue` | 任务统计、筛选、创建、乐观完成与共享倒计时 |
+| `src/components/gifts/GiftLedger.vue` | 礼金汇总、提交确认和记录列表 |
+| `src/components/games/GameCenter.vue` | 游戏库、主持词 SSE 与语音播报 |
 
 ## 认证边界
 
@@ -42,6 +45,8 @@
 - `/chat`：兼容旧收藏链接，重定向到 `/dashboard`。
 - 尾斜杠 URL 会在 Router 守卫中规范化，避免重复路由和重定向循环。
 - 未认证访问受保护页面时保留原始 `redirect`，登录成功后返回目标页面。
+- `/dashboard` 默认进入 `/dashboard/tasks`。
+- 礼金路由仅允许 `FATHER`、`MOTHER`；其他角色会被守卫送回任务页。
 
 ## 构建与验收
 
@@ -69,3 +74,6 @@ npm run smoke
 - 刷新页面后仍保持登录。
 - `authToken` 不存在于 `localStorage`。
 - 旧尾斜杠路径会规范化。
+- 任务能够创建并乐观更新为完成。
+- 游戏中心能够加载数据库游戏并打开详情。
+- 父母角色能够完成礼金二次确认和入账；其他角色无法进入礼金路由。

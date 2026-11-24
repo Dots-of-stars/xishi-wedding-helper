@@ -33,3 +33,41 @@ export interface SendSmsResponse {
     debugCode?: string;
     retryAfter?: number;
 }
+
+export type TaskStatus = 'TODO' | 'DOING' | 'DONE';
+
+export interface TaskItem {
+    id: number;
+    title: string;
+    ownerName: string;
+    ownerMemberId?: number | null;
+    status: TaskStatus | string;
+    createdAt?: string;
+    dueTime?: string | null;
+}
+
+export interface GiftRecord {
+    id: number;
+    guestName: string;
+    amount: number;
+    relation?: string | null;
+    createdAt: string;
+}
+
+export interface GiftLedger {
+    records: GiftRecord[];
+    total: number;
+    count: number;
+}
+
+export interface GameItem {
+    id: number;
+    name: string;
+    tags?: string | null;
+    minPeople?: number | null;
+    maxPeople?: number | null;
+    durationMin?: number | null;
+    props?: string | null;
+    rules?: string | null;
+    isSafe?: boolean | null;
+}

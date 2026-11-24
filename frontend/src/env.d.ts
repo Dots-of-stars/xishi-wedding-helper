@@ -13,6 +13,7 @@ declare module 'vue-router' {
         title?: string;
         bodyClass?: string;
         requiresAuth?: boolean;
+        allowedRoles?: string[];
     }
 }
 

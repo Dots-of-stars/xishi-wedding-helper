@@ -6,6 +6,8 @@ import { join } from 'node:path';
 const baseUrl = process.env.SMOKE_BASE_URL || 'http://localhost:8080';
 const refreshCookie = process.env.SMOKE_REFRESH_COOKIE;
 const expectedRole = process.env.SMOKE_EXPECTED_ROLE || 'SIBLING';
+const expectGifts = process.env.SMOKE_EXPECT_GIFTS === 'true';
+const giftGuestName = process.env.SMOKE_GIFT_GUEST || '';
 
 if (!refreshCookie) {
     throw new Error('SMOKE_REFRESH_COOKIE is required');
@@ -245,7 +247,7 @@ async function main() {
         await waitForState(
             () => evaluate(
                 client,
-                `location.pathname === '/dashboard' && document.body.innerText.includes('当前任务')`
+                `location.pathname === '/dashboard/tasks' && document.body.innerText.includes('全部任务')`
             ),
             'Refresh Cookie 恢复登录并进入工作台'
         );
@@ -270,14 +272,138 @@ async function main() {
         await waitForState(
             () => evaluate(
                 client,
-                `location.pathname === '/dashboard' && document.body.innerText.includes('当前任务')`
+                `location.pathname === '/dashboard/tasks' && document.body.innerText.includes('全部任务')`
             ),
             '刷新页面后保持登录'
         );
 
+        await evaluate(
+            client,
+            `(() => {
+                Array.from(document.querySelectorAll('button'))
+                    .find((button) => button.textContent.includes('新增任务'))
+                    ?.click();
+            })()`
+        );
+        await waitForState(
+            () => evaluate(client, `Boolean(document.querySelector('.create-task'))`),
+            '打开新增任务表单'
+        );
+        await evaluate(
+            client,
+            `(() => {
+                const input = document.querySelector('.create-task input[type="text"]');
+                const valueSetter = Object.getOwnPropertyDescriptor(
+                    HTMLInputElement.prototype,
+                    'value'
+                ).set;
+                valueSetter.call(input, 'Vue 验收任务');
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                document.querySelector('.create-task').requestSubmit();
+            })()`
+        );
+        await waitForState(
+            () => evaluate(
+                client,
+                `document.body.innerText.includes('Vue 验收任务')`
+            ),
+            '任务创建后出现在卡片列表'
+        );
+        await evaluate(
+            client,
+            `(() => {
+                const card = Array.from(document.querySelectorAll('.task-card'))
+                    .find((item) => item.textContent.includes('Vue 验收任务'));
+                card?.querySelector('.task-complete')?.click();
+            })()`
+        );
+        await waitForState(
+            () => evaluate(
+                client,
+                `(() => {
+                    const card = Array.from(document.querySelectorAll('.task-card'))
+                        .find((item) => item.textContent.includes('Vue 验收任务'));
+                    return Boolean(card && card.textContent.includes('已完成'));
+                })()`
+            ),
+            '任务乐观更新为已完成'
+        );
+
+        await evaluate(
+            client,
+            `document.querySelector('a[href="/dashboard/games"]')?.click()`
+        );
+        await waitForState(
+            () => evaluate(
+                client,
+                `location.pathname === '/dashboard/games' && document.body.innerText.includes('猜歌名')`
+            ),
+            '游戏中心加载数据库游戏'
+        );
+        await evaluate(client, `document.querySelector('.game-card')?.click()`);
+        await waitForState(
+            () => evaluate(
+                client,
+                `Boolean(document.querySelector('.game-dialog[open]'))`
+            ),
+            '打开游戏详情弹窗'
+        );
+        await evaluate(client, `document.querySelector('.game-dialog .dialog-close')?.click()`);
+
+        await navigate(client, `${baseUrl}/dashboard/gifts`);
+        if (expectGifts) {
+            await waitForState(
+                () => evaluate(
+                    client,
+                    `location.pathname === '/dashboard/gifts' && document.body.innerText.includes('累计礼金总额')`
+                ),
+                '父母角色进入礼金账本'
+            );
+            if (!giftGuestName) {
+                throw new Error('父母礼金验收缺少 SMOKE_GIFT_GUEST');
+            }
+            await evaluate(
+                client,
+                `(() => {
+                    const inputs = document.querySelectorAll('.gift-form-card input');
+                    const valueSetter = Object.getOwnPropertyDescriptor(
+                        HTMLInputElement.prototype,
+                        'value'
+                    ).set;
+                    valueSetter.call(inputs[0], ${JSON.stringify(giftGuestName)});
+                    inputs[0].dispatchEvent(new Event('input', { bubbles: true }));
+                    valueSetter.call(inputs[1], '888');
+                    inputs[1].dispatchEvent(new Event('input', { bubbles: true }));
+                    valueSetter.call(inputs[2], '验收亲友');
+                    inputs[2].dispatchEvent(new Event('input', { bubbles: true }));
+                    document.querySelector('.gift-form-card form').requestSubmit();
+                })()`
+            );
+            await waitForState(
+                () => evaluate(client, `Boolean(document.querySelector('.gift-confirm[open]'))`),
+                '礼金提交前确认弹窗'
+            );
+            await evaluate(
+                client,
+                `document.querySelector('.gift-confirm button[type="submit"]')?.click()`
+            );
+            await waitForState(
+                () => evaluate(
+                    client,
+                    `document.body.innerText.includes(${JSON.stringify(giftGuestName)})`
+                ),
+                '礼金入账并更新记录列表'
+            );
+        } else {
+            await waitForState(
+                () => evaluate(client, `location.pathname === '/dashboard/tasks'`),
+                '无礼金权限的角色被路由守卫拦截'
+            );
+        }
+
         await navigate(client, `${baseUrl}/dashboard/`);
         await waitForState(
-            () => evaluate(client, `location.pathname === '/dashboard'`),
+            () => evaluate(client, `location.pathname === '/dashboard/tasks'`),
             '旧尾斜杠路径兼容'
         );
 
@@ -289,6 +415,10 @@ async function main() {
             reloadKeepsSession: true,
             accessTokenInLocalStorage: false,
             role: authenticatedState.role,
+            taskCreateAndOptimisticComplete: true,
+            gameCenterLoadsAndOpens: true,
+            giftsRouteBlockedForRole: expectGifts ? false : true,
+            giftRecordCreated: expectGifts,
             legacyTrailingSlashRedirects: true
         }, null, 2));
     } finally {
