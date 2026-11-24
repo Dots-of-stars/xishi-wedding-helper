@@ -125,7 +125,7 @@ try {
         throw 'MySQL 迁移验证失败。'
     }
 
-    Write-Host 'MySQL 迁移验证通过：15 个脚本已应用，当前版本 V16。'
+    Write-Host 'MySQL 迁移验证通过：16 个脚本已应用，当前版本 V17。'
 } finally {
     foreach ($key in $previousEnvironment.Keys) {
         [Environment]::SetEnvironmentVariable($key, $previousEnvironment[$key], 'Process')

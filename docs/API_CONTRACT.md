@@ -103,6 +103,24 @@ GET /api/tasks?status=TODO&page=0&size=20
 
 AI 主持词仍使用 `POST /api/ai/host-script` 的登录态 SSE 流。
 
+## 家庭动态
+
+`GET /api/activity?limit=20` 需要登录，按时间倒序返回家庭协作事件：
+
+```json
+[
+  {
+    "id": 1,
+    "actorName": "新郎",
+    "action": "TASK_COMPLETED",
+    "summary": "完成了任务「买喜糖」",
+    "createdAt": "2026-11-24T12:00:00"
+  }
+]
+```
+
+`limit` 范围为 1–50。礼金事件只记录发生过礼金登记，不会向动态接口暴露金额。
+
 ## 错误
 
 常见错误状态：

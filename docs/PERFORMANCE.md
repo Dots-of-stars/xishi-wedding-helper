@@ -6,6 +6,7 @@
 - [frontend-baseline-vue.json](baselines/frontend-baseline-vue.json)
 - [frontend-baseline-vue-stage2.json](baselines/frontend-baseline-vue-stage2.json)
 - [frontend-baseline-vue-stage3.json](baselines/frontend-baseline-vue-stage3.json)
+- [frontend-baseline-vue-stage5.json](baselines/frontend-baseline-vue-stage5.json)
 
 ## 测量方法
 
@@ -96,6 +97,18 @@ Vue 运行时和 Router 带来约 32.7 KB gzip 的初始框架成本，但换来
 - Canvas 在长辈模式、减少动画偏好和页面隐藏时停止。
 - Canvas 桌面最多约 68 个粒子，手机约 42 个，低于 100 个上限。
 - 低帧率时自动减少粒子数量。
+
+### 阶段 5：家庭协作与低门槛输入
+
+| 指标 | 阶段 3 | 阶段 5 |
+| --- | ---: | ---: |
+| `dist` gzip 后总体积 | 93,242 B | 96,770 B |
+| 欢迎页桌面 Load | 48.7 ms | 63.8 ms |
+| 身份页桌面 Load | 48.3 ms | 45.6 ms |
+| 欢迎页手机 Load | 152.5 ms | 155.2 ms |
+| 身份页手机 Load | 131.7 ms | 118.2 ms |
+
+新增家庭动态、快捷问题、语音输入和 CSV 导出后，gzip 体积增加约 3.5 KB。新增业务代码均按路由或交互懒加载，欢迎页变化主要来自快捷问题文案和 Headless 调度波动。
 
 ## 已知交互与渲染瓶颈
 

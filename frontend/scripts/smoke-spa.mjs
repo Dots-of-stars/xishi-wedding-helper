@@ -430,6 +430,16 @@ async function main() {
             '任务乐观更新为已完成'
         );
 
+        await navigate(client, `${baseUrl}/dashboard/activity`);
+        await waitForState(
+            () => evaluate(
+                client,
+                `location.pathname === '/dashboard/activity'
+                    && document.body.innerText.includes('完成了任务「Vue 验收任务」')`
+            ),
+            '家庭动态显示任务完成事件'
+        );
+
         await evaluate(
             client,
             `document.querySelector('a[href="/dashboard/games"]')?.click()`
@@ -517,6 +527,7 @@ async function main() {
             accessTokenInLocalStorage: false,
             role: authenticatedState.role,
             taskCreateAndOptimisticComplete: true,
+            familyTimelineShowsEvents: true,
             gameCenterLoadsAndOpens: true,
             giftsRouteBlockedForRole: expectGifts ? false : true,
             giftRecordCreated: expectGifts,

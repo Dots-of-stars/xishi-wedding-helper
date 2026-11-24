@@ -37,5 +37,7 @@ test('groom can log in and enter the task workspace', async ({ page }) => {
 
     await expect(page).toHaveURL(/\/dashboard\/tasks$/);
     await expect(page.getByText('全部任务')).toBeVisible();
+    await page.getByRole('button', { name: '新增任务' }).click();
+    await expect(page.getByRole('button', { name: '语音' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('authToken'))).toBeNull();
 });

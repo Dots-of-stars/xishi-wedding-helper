@@ -28,6 +28,9 @@ class GiftServiceTest {
     @Mock
     private GiftRecordRepository giftRecordRepository;
 
+    @Mock
+    private FamilyActivityService activityService;
+
     @InjectMocks
     private GiftService giftService;
 

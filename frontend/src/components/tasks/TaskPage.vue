@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useTaskStore } from '../../stores/tasks';
 import { useSharedNow } from '../../composables/useSharedNow';
+import { useVoiceInput } from '../../composables/useVoiceInput';
 import { formatCountdown } from '../../utils/format';
 import TaskCard from './TaskCard.vue';
 import type { TaskItem } from '../../types/api';
@@ -19,6 +20,7 @@ const {
     pendingIds
 } = storeToRefs(taskStore);
 const now = useSharedNow();
+const voice = useVoiceInput();
 const createOpen = ref(false);
 const formError = ref('');
 const submitting = ref(false);
@@ -75,6 +77,16 @@ function setFilter(value: TaskFilter): void {
     filter.value = value;
 }
 
+function startVoiceInput(): void {
+    createOpen.value = true;
+    voice.start((text) => {
+        form.title = [form.title.trim(), text].filter(Boolean).join(' ');
+    });
+    if (!voice.supported) {
+        formError.value = voice.error.value;
+    }
+}
+
 onMounted(taskStore.load);
 </script>
 
@@ -104,7 +116,17 @@ onMounted(taskStore.load);
             <form v-if="createOpen" class="create-task" @submit.prevent="submitTask">
                 <label>
                     <span>任务标题</span>
-                    <input v-model="form.title" type="text" maxlength="255" placeholder="例如：确认接亲车队">
+                    <div class="task-title-input">
+                        <input v-model="form.title" type="text" maxlength="255" placeholder="例如：确认接亲车队">
+                        <button
+                            class="voice-input"
+                            type="button"
+                            :disabled="!voice.supported || voice.listening.value"
+                            :title="voice.supported ? '语音输入任务标题' : '当前浏览器不支持语音输入'"
+                            @click="startVoiceInput">
+                            {{ voice.listening.value ? '聆听中' : '语音' }}
+                        </button>
+                    </div>
                 </label>
                 <label>
                     <span>截止时间（选填）</span>
@@ -115,6 +137,8 @@ onMounted(taskStore.load);
                 </button>
             </form>
         </Transition>
+
+        <p v-if="voice.error.value" class="page-error" role="status">{{ voice.error.value }}</p>
 
         <p v-if="formError" class="page-error" role="alert">{{ formError }}</p>
 
@@ -309,6 +333,31 @@ onMounted(taskStore.load);
     border-radius: 12px;
     color: #401c19;
     background: #fffdfb;
+}
+
+.task-title-input {
+    display: flex;
+    gap: 8px;
+}
+
+.task-title-input input {
+    min-width: 0;
+    flex: 1;
+}
+
+.voice-input {
+    min-width: 72px;
+    border: 1px solid rgba(142, 0, 0, 0.16);
+    border-radius: 12px;
+    color: #8e0000;
+    background: #fff7f4;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.voice-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .filter-row {

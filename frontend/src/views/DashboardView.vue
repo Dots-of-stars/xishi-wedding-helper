@@ -65,6 +65,12 @@ const menuItems = computed<MenuItem[]>(() => {
         description: '互动游戏与 AI 主持词',
         mark: '乐'
     };
+    const activity: MenuItem = {
+        path: '/dashboard/activity',
+        label: '家庭动态',
+        description: '任务与礼金协作记录',
+        mark: '动'
+    };
     const gifts: MenuItem = {
         path: '/dashboard/gifts',
         label: '礼金账本',
@@ -73,15 +79,15 @@ const menuItems = computed<MenuItem[]>(() => {
     };
 
     if (auth.role === 'SIBLING') {
-        return [tasks];
+        return [tasks, activity];
     }
     if (auth.role === 'FATHER' || auth.role === 'MOTHER') {
-        return [tasks, games, gifts];
+        return [tasks, activity, games, gifts];
     }
     if (auth.role === 'HOST') {
-        return [tasks, games];
+        return [tasks, activity, games];
     }
-    return [tasks, games];
+    return [tasks, activity, games];
 });
 
 async function logout(): Promise<void> {

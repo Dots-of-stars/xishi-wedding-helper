@@ -11,6 +11,8 @@
 - 受保护的工作台外壳。
 - Refresh Cookie 恢复会话。
 - 旧 `/select-role/`、`/dashboard/` 路径兼容。
+- 家庭动态时间线。
+- AI 快捷提问、Web Speech 语音建任务和礼金 CSV 导出。
 
 任务、礼金、游戏中心、悬浮 AI 助手、新人 Canvas 背景和长辈模式都已组件化。旧的 `app.js`、`chat.js`、`auth-session.js` 和全局 `sse-client.js` 已删除，避免与 Vue 状态层和流式实现形成双轨。
 
@@ -28,6 +30,7 @@
 | `src/components/tasks/TaskPage.vue` | 任务统计、筛选、创建、乐观完成与共享倒计时 |
 | `src/components/gifts/GiftLedger.vue` | 礼金汇总、提交确认和记录列表 |
 | `src/components/games/GameCenter.vue` | 游戏库、主持词 SSE 与语音播报 |
+| `src/components/activity/FamilyTimeline.vue` | 家庭任务与礼金协作动态 |
 | `src/components/ai/ChatAssistant.vue` | 登录态悬浮 AI 助手与智能滚动 |
 | `src/components/decor/FestiveCanvas.vue` | 新人专属 Canvas 粒子背景与性能降级 |
 | `src/composables/useSseStream.ts` | 统一 SSE 解析、rAF 批处理、超时、取消和重试 |
@@ -53,6 +56,7 @@
 - 尾斜杠 URL 会在 Router 守卫中规范化，避免重复路由和重定向循环。
 - 未认证访问受保护页面时保留原始 `redirect`，登录成功后返回目标页面。
 - `/dashboard` 默认进入 `/dashboard/tasks`。
+- `/dashboard/activity` 展示家庭协作动态。
 - 礼金路由仅允许 `FATHER`、`MOTHER`；其他角色会被守卫送回任务页。
 
 ## 构建与验收
@@ -88,3 +92,5 @@ npm run smoke
 - 父母角色能够完成礼金二次确认和入账；其他角色无法进入礼金路由。
 - 新人角色 Canvas 正常启动，长辈模式会停止并隐藏动画。
 - 悬浮助手抽屉能够打开，真实 AI 回复可以流式写入。
+- 家庭动态页面能够加载脱敏事件。
+- 礼金账本支持 CSV 导出。

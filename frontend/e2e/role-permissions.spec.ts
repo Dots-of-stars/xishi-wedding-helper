@@ -18,9 +18,17 @@ test('father can open the gift ledger', async ({ page }) => {
     }));
     await page.route('**/api/gifts', (route) => route.fulfill({
         json: envelope({
-            records: [],
-            total: 0,
-            count: 0
+            records: [
+                {
+                    id: 1,
+                    guestName: '李阿姨',
+                    amount: 888,
+                    relation: '邻居',
+                    createdAt: '2026-11-24T12:00:00'
+                }
+            ],
+            total: 888,
+            count: 1
         })
     }));
 
@@ -28,6 +36,9 @@ test('father can open the gift ledger', async ({ page }) => {
 
     await expect(page).toHaveURL(/\/dashboard\/gifts$/);
     await expect(page.getByText('累计礼金总额')).toBeVisible();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: '导出 CSV' }).click();
+    await expect((await download).suggestedFilename()).toMatch(/^礼金账本-.*\.csv$/);
 });
 
 test('non-parent role is redirected away from gift ledger', async ({ page }) => {

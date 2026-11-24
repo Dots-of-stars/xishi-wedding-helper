@@ -4,6 +4,12 @@ import { RouterLink } from 'vue-router';
 import { useSseStream } from '../composables/useSseStream';
 import { useSmartScroll } from '../composables/useSmartScroll';
 
+const quickPrompts = [
+    '婚礼当天流程怎么安排？',
+    '长辈席位怎么排更合适？',
+    '推荐几个不尴尬的接亲游戏'
+];
+
 interface ChatMessage {
     id: number;
     type: 'bot' | 'user';
@@ -41,8 +47,8 @@ async function setChatOpen(open: boolean): Promise<void> {
     }
 }
 
-async function sendMessage(): Promise<void> {
-    const message = messageInput.value.trim();
+async function sendMessage(prompt?: string): Promise<void> {
+    const message = (prompt || messageInput.value).trim();
     if (!message || streaming.value) {
         return;
     }
@@ -238,7 +244,18 @@ onBeforeUnmount(() => {
             </button>
         </div>
 
-        <form class="welcome-chat-input-row" @submit.prevent="sendMessage">
+        <div v-if="messages.length <= 2" class="welcome-quick-prompts">
+            <button
+                v-for="prompt in quickPrompts"
+                :key="prompt"
+                type="button"
+                :disabled="streaming"
+                @click="sendMessage(prompt)">
+                {{ prompt }}
+            </button>
+        </div>
+
+        <form class="welcome-chat-input-row" @submit.prevent="sendMessage()">
             <input
                 ref="inputElement"
                 v-model="messageInput"
@@ -274,5 +291,26 @@ onBeforeUnmount(() => {
     box-shadow: 0 8px 18px rgba(54, 5, 9, 0.22);
     cursor: pointer;
     backdrop-filter: blur(8px);
+}
+
+.welcome-quick-prompts {
+    display: flex;
+    gap: 7px;
+    padding: 0 14px 10px;
+    overflow-x: auto;
+}
+
+.welcome-quick-prompts button {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border: 1px solid rgba(255, 222, 130, 0.24);
+    border-radius: 999px;
+    color: #ffe7a4;
+    background: rgba(255, 255, 255, 0.07);
+    cursor: pointer;
+}
+
+.welcome-quick-prompts button:disabled {
+    opacity: 0.5;
 }
 </style>

@@ -71,3 +71,19 @@ export interface GameItem {
     rules?: string | null;
     isSafe?: boolean | null;
 }
+
+export interface FamilyActivityRecord {
+    id: number;
+    actorName: string;
+    action: string;
+    summary: string;
+    createdAt: string;
+}
+
+export interface FamilyActivityRecord {
+    id: number;
+    actorName: string;
+    action: string;
+    summary: string;
+    createdAt: string;
+}

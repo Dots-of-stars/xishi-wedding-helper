@@ -9,6 +9,7 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -21,9 +22,13 @@ public class GiftService {
     private static final String FORBIDDEN_MESSAGE = "无权限操作礼金";
 
     private final GiftRecordRepository giftRecordRepository;
+    private final FamilyActivityService activityService;
 
-    public GiftService(GiftRecordRepository giftRecordRepository) {
+    public GiftService(
+            GiftRecordRepository giftRecordRepository,
+            FamilyActivityService activityService) {
         this.giftRecordRepository = giftRecordRepository;
+        this.activityService = activityService;
     }
 
     public boolean isParentRole(String role) {
@@ -35,6 +40,15 @@ public class GiftService {
     }
 
     public GiftRecord recordGift(String role, CreateGiftRequest request) {
+        return recordGift(role, null, "家庭成员", request);
+    }
+
+    @Transactional
+    public GiftRecord recordGift(
+            String role,
+            Long actorMemberId,
+            String actorName,
+            CreateGiftRequest request) {
         assertParentRole(role);
         if (request == null || request.guestName() == null || request.guestName().isBlank()) {
             throw new BusinessException(400, "宾客姓名不能为空");
@@ -48,7 +62,13 @@ public class GiftService {
         record.setAmount(request.amount());
         record.setRelation(request.relation() == null ? null : request.relation().trim());
         record.setCreatedAt(LocalDateTime.now());
-        return giftRecordRepository.save(record);
+        GiftRecord saved = giftRecordRepository.save(record);
+        activityService.record(
+                actorMemberId,
+                actorName,
+                "GIFT_RECORDED",
+                "登记了一笔宾客礼金（金额已脱敏）");
+        return saved;
     }
 
     public List<GiftRecord> getGiftRecords(String role) {
@@ -84,7 +104,19 @@ public class GiftService {
                 ? null
                 : toolContext.getContext().get("role");
         String role = roleValue == null ? null : roleValue.toString();
-        return recordGift(role, new CreateGiftRequest(guestName, amount, relation));
+        Object memberIdValue = toolContext == null || toolContext.getContext() == null
+                ? null
+                : toolContext.getContext().get("member_id");
+        Object displayNameValue = toolContext == null || toolContext.getContext() == null
+                ? null
+                : toolContext.getContext().get("display_name");
+        Long memberId = memberIdValue instanceof Number number ? number.longValue() : null;
+        String displayName = displayNameValue == null ? "家庭成员" : displayNameValue.toString();
+        return recordGift(
+                role,
+                memberId,
+                displayName,
+                new CreateGiftRequest(guestName, amount, relation));
     }
 
     private void assertParentRole(String role) {

@@ -36,6 +36,9 @@ class TaskServiceTest {
     @Mock
     private TaskRepository taskRepository;
 
+    @Mock
+    private FamilyActivityService activityService;
+
     @InjectMocks
     private TaskService taskService;
 

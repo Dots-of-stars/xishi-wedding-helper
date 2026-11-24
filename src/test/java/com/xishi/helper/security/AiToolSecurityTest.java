@@ -5,6 +5,7 @@ import com.xishi.helper.exception.BusinessException;
 import com.xishi.helper.repository.GiftRecordRepository;
 import com.xishi.helper.repository.TaskRepository;
 import com.xishi.helper.service.GiftService;
+import com.xishi.helper.service.FamilyActivityService;
 import com.xishi.helper.service.TaskService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,13 +35,16 @@ class AiToolSecurityTest {
     @Mock
     private TaskRepository taskRepository;
 
+    @Mock
+    private FamilyActivityService activityService;
+
     private GiftService giftService;
     private TaskService taskService;
 
     @BeforeEach
     void setUp() {
-        giftService = new GiftService(giftRecordRepository);
-        taskService = new TaskService(taskRepository);
+        giftService = new GiftService(giftRecordRepository, activityService);
+        taskService = new TaskService(taskRepository, activityService);
     }
 
     @Test

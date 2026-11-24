@@ -14,6 +14,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,11 +22,16 @@ import java.util.List;
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
+    private final FamilyActivityService activityService;
 
-    public TaskService(TaskRepository taskRepository) {
+    public TaskService(
+            TaskRepository taskRepository,
+            FamilyActivityService activityService) {
         this.taskRepository = taskRepository;
+        this.activityService = activityService;
     }
 
+    @Transactional
     public Task createTask(Long ownerMemberId, String ownerName, CreateTaskRequest request) {
         if (ownerMemberId == null) {
             throw new BusinessException(401, "无法确认当前用户身份");
@@ -41,7 +47,13 @@ public class TaskService {
         task.setStatus(TaskStatus.TODO.name());
         task.setCreatedAt(LocalDateTime.now());
         task.setDueTime(request == null ? null : request.dueTime());
-        return taskRepository.save(task);
+        Task saved = taskRepository.save(task);
+        activityService.record(
+                ownerMemberId,
+                ownerName,
+                "TASK_CREATED",
+                "创建任务「" + saved.getTitle() + "」");
+        return saved;
     }
 
     @Tool(name = "createTask", description = "为当前登录用户创建一个新任务，需要任务标题")
@@ -113,21 +125,45 @@ public class TaskService {
                 tasks.hasNext());
     }
 
+    @Transactional
     public Task updateTask(Long id, Long ownerMemberId, UpdateTaskRequest request) {
         Task task = requireOwnedTask(id, ownerMemberId);
         task.setTitle(normalizeTitle(request == null ? null : request.title()));
         task.setDueTime(request == null ? null : request.dueTime());
-        return taskRepository.save(task);
+        Task saved = taskRepository.save(task);
+        activityService.record(
+                ownerMemberId,
+                saved.getOwnerName(),
+                "TASK_UPDATED",
+                "更新了任务「" + saved.getTitle() + "」");
+        return saved;
     }
 
+    @Transactional
     public Task updateTaskStatus(Long id, Long ownerMemberId, UpdateTaskStatusRequest request) {
         Task task = requireOwnedTask(id, ownerMemberId);
-        task.setStatus(normalizeStatus(request == null ? null : request.status()));
-        return taskRepository.save(task);
+        String previousStatus = task.getStatus();
+        String nextStatus = normalizeStatus(request == null ? null : request.status());
+        task.setStatus(nextStatus);
+        Task saved = taskRepository.save(task);
+        if (!nextStatus.equals(previousStatus)) {
+            String action = "DONE".equals(nextStatus) ? "TASK_COMPLETED" : "TASK_STATUS_UPDATED";
+            String summary = "DONE".equals(nextStatus)
+                    ? "完成了任务「" + saved.getTitle() + "」"
+                    : "将任务「" + saved.getTitle() + "」更新为 " + nextStatus;
+            activityService.record(ownerMemberId, saved.getOwnerName(), action, summary);
+        }
+        return saved;
     }
 
+    @Transactional
     public void deleteTask(Long id, Long ownerMemberId) {
         Task task = requireOwnedTask(id, ownerMemberId);
+        activityService.record(
+                ownerMemberId,
+                task.getOwnerName(),
+                "TASK_DELETED",
+                "删除了任务「" + task.getTitle() + "」");
         taskRepository.delete(task);
     }
 
@@ -146,8 +182,7 @@ public class TaskService {
     public void deleteTaskForCurrentUser(
             @ToolParam(description = "任务 ID") Long id,
             ToolContext toolContext) {
-        Task task = requireOwnedTask(id, currentMemberId(toolContext));
-        taskRepository.delete(task);
+        deleteTask(id, currentMemberId(toolContext));
     }
 
     private Task requireOwnedTask(Long id, Long ownerMemberId) {

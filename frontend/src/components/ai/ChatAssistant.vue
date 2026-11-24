@@ -14,6 +14,12 @@ interface AssistantMessage {
     text: string;
 }
 
+const quickPrompts = [
+    '帮我梳理今天要做的任务',
+    '怎么安排婚礼当天的流程？',
+    '给我一个接亲游戏建议'
+];
+
 const open = ref(false);
 const input = ref('');
 const inputElement = ref<HTMLInputElement | null>(null);
@@ -43,8 +49,8 @@ async function toggleOpen(): Promise<void> {
     }
 }
 
-async function send(): Promise<void> {
-    const message = input.value.trim();
+async function send(prompt?: string): Promise<void> {
+    const message = (prompt || input.value).trim();
     if (!message || streaming.value) {
         return;
     }
@@ -179,7 +185,18 @@ onBeforeUnmount(() => {
                 </button>
             </div>
 
-            <form @submit.prevent="send">
+            <div v-if="messages.length <= 1" class="assistant-quick-prompts">
+                <button
+                    v-for="prompt in quickPrompts"
+                    :key="prompt"
+                    type="button"
+                    :disabled="streaming"
+                    @click="send(prompt)">
+                    {{ prompt }}
+                </button>
+            </div>
+
+            <form @submit.prevent="send()">
                 <input
                     ref="inputElement"
                     v-model="input"
@@ -380,6 +397,27 @@ onBeforeUnmount(() => {
     gap: 9px;
     padding: 14px;
     border-top: 1px solid rgba(255, 222, 130, 0.14);
+}
+
+.assistant-quick-prompts {
+    display: flex;
+    gap: 7px;
+    padding: 0 14px 10px;
+    overflow-x: auto;
+}
+
+.assistant-quick-prompts button {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border: 1px solid rgba(255, 222, 130, 0.18);
+    border-radius: 999px;
+    color: #ffe6a0;
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+}
+
+.assistant-quick-prompts button:disabled {
+    opacity: 0.5;
 }
 
 .assistant-drawer input {

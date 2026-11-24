@@ -1,0 +1,578 @@
+{
+  "generatedAt": "2026-11-24T13:46:44.030Z",
+  "environment": {
+    "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "previewUrl": "http://127.0.0.1:4173",
+    "iterations": 5,
+    "externalFontsBlocked": true,
+    "devices": [
+      {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false,
+        "cpuThrottlingRate": 1
+      },
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 2,
+        "mobile": true,
+        "cpuThrottlingRate": 4
+      }
+    ],
+    "nodeVersion": "v24.22.0"
+  },
+  "build": {
+    "durationMs": 1772,
+    "totalBytes": 275263,
+    "totalGzipBytes": 96770,
+    "assets": [
+      {
+        "path": "assets/_plugin-vue_export-helper-DlAUqK2U.js",
+        "bytes": 91,
+        "gzipBytes": 102
+      },
+      {
+        "path": "assets/DashboardView-3IUWjhA6.css",
+        "bytes": 9931,
+        "gzipBytes": 2616
+      },
+      {
+        "path": "assets/DashboardView-tK1rCspX.js",
+        "bytes": 15452,
+        "gzipBytes": 6609
+      },
+      {
+        "path": "assets/FamilyTimeline-BVjdMeCz.js",
+        "bytes": 2023,
+        "gzipBytes": 1184
+      },
+      {
+        "path": "assets/FamilyTimeline-D_XEuvOL.css",
+        "bytes": 1852,
+        "gzipBytes": 732
+      },
+      {
+        "path": "assets/format-aPs7sUOW.js",
+        "bytes": 554,
+        "gzipBytes": 367
+      },
+      {
+        "path": "assets/GameCenter-CdhjeCzc.js",
+        "bytes": 5969,
+        "gzipBytes": 2898
+      },
+      {
+        "path": "assets/GameCenter-CZLUFyD_.css",
+        "bytes": 5195,
+        "gzipBytes": 1522
+      },
+      {
+        "path": "assets/GiftLedger-CUDG5lCL.css",
+        "bytes": 4361,
+        "gzipBytes": 1318
+      },
+      {
+        "path": "assets/GiftLedger-Do5HdUyE.js",
+        "bytes": 5965,
+        "gzipBytes": 2752
+      },
+      {
+        "path": "assets/index-_15xnByf.css",
+        "bytes": 59642,
+        "gzipBytes": 13073
+      },
+      {
+        "path": "assets/index-BEtlf8x9.js",
+        "bytes": 115098,
+        "gzipBytes": 45120
+      },
+      {
+        "path": "assets/LoginView-CPlHsSg_.js",
+        "bytes": 21506,
+        "gzipBytes": 7185
+      },
+      {
+        "path": "assets/TaskPage-BYtJkaDH.js",
+        "bytes": 8760,
+        "gzipBytes": 3837
+      },
+      {
+        "path": "assets/TaskPage-Ch4rvMsb.css",
+        "bytes": 6664,
+        "gzipBytes": 1784
+      },
+      {
+        "path": "assets/useSmartScroll-DohkyY0D.js",
+        "bytes": 2632,
+        "gzipBytes": 1431
+      },
+      {
+        "path": "assets/WelcomeView-Cr7XBzz_.css",
+        "bytes": 750,
+        "gzipBytes": 385
+      },
+      {
+        "path": "assets/WelcomeView-RvMkZKbj.js",
+        "bytes": 7891,
+        "gzipBytes": 3448
+      },
+      {
+        "path": "index.html",
+        "bytes": 927,
+        "gzipBytes": 407
+      }
+    ]
+  },
+  "measurements": [
+    {
+      "scenario": "welcome",
+      "path": "/",
+      "device": "desktop",
+      "iterations": 5,
+      "results": [
+        {
+          "iteration": 1,
+          "ttfbMs": 7.199999988079071,
+          "domContentLoadedMs": 53.19999998807907,
+          "loadMs": 63.799999952316284,
+          "fcpMs": 176,
+          "lcpMs": 176,
+          "cls": 0,
+          "requestCount": 12,
+          "transferBytes": 67240,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 80,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜\n\n迎宾小助手",
+          "runtimeErrors": [
+            "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          ]
+        },
+        {
+          "iteration": 2,
+          "ttfbMs": 4.5,
+          "domContentLoadedMs": 58.69999998807907,
+          "loadMs": 70.79999995231628,
+          "fcpMs": 168,
+          "lcpMs": 168,
+          "cls": 0,
+          "requestCount": 11,
+          "transferBytes": 66940,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 80,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜\n\n迎宾小助手",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 3,
+          "ttfbMs": 4.799999952316284,
+          "domContentLoadedMs": 40.89999997615814,
+          "loadMs": 47.09999996423721,
+          "fcpMs": 188,
+          "lcpMs": 188,
+          "cls": 0,
+          "requestCount": 11,
+          "transferBytes": 66940,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 80,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜\n\n迎宾小助手",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 4,
+          "ttfbMs": 4.399999976158142,
+          "domContentLoadedMs": 39,
+          "loadMs": 47.89999997615814,
+          "fcpMs": 148,
+          "lcpMs": 148,
+          "cls": 0,
+          "requestCount": 11,
+          "transferBytes": 66940,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 80,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜\n\n迎宾小助手",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 5,
+          "ttfbMs": 10.5,
+          "domContentLoadedMs": 62.40000003576279,
+          "loadMs": 74.30000001192093,
+          "fcpMs": 212,
+          "lcpMs": 212,
+          "cls": 0,
+          "requestCount": 11,
+          "transferBytes": 66940,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 80,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜\n\n迎宾小助手",
+          "runtimeErrors": []
+        }
+      ],
+      "median": {
+        "ttfbMs": 4.799999952316284,
+        "domContentLoadedMs": 53.19999998807907,
+        "loadMs": 63.799999952316284,
+        "fcpMs": 176,
+        "lcpMs": 176,
+        "cls": 0,
+        "requestCount": 11,
+        "transferBytes": 66940,
+        "javascriptTransferBytes": 51290,
+        "cssTransferBytes": 14423,
+        "decodedBytes": 187031
+      }
+    },
+    {
+      "scenario": "select-role",
+      "path": "/select-role",
+      "device": "desktop",
+      "iterations": 5,
+      "results": [
+        {
+          "iteration": 1,
+          "ttfbMs": 4.599999964237213,
+          "domContentLoadedMs": 40.5,
+          "loadMs": 40.59999996423721,
+          "fcpMs": 128,
+          "lcpMs": 128,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 334,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n预置账号登录\n新娘\n凤冠霞帔 · 共谱良缘\n预置账号登录\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n预置账号登录\n妈妈\n慈心纳吉 ",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 2,
+          "ttfbMs": 4.800000011920929,
+          "domContentLoadedMs": 55.40000003576279,
+          "loadMs": 55.60000002384186,
+          "fcpMs": 156,
+          "lcpMs": 156,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 334,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n预置账号登录\n新娘\n凤冠霞帔 · 共谱良缘\n预置账号登录\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n预置账号登录\n妈妈\n慈心纳吉 ",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 3,
+          "ttfbMs": 5.699999988079071,
+          "domContentLoadedMs": 45.5,
+          "loadMs": 45.59999996423721,
+          "fcpMs": 136,
+          "lcpMs": 136,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 334,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n预置账号登录\n新娘\n凤冠霞帔 · 共谱良缘\n预置账号登录\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n预置账号登录\n妈妈\n慈心纳吉 ",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 4,
+          "ttfbMs": 5.099999964237213,
+          "domContentLoadedMs": 41.09999996423721,
+          "loadMs": 41.19999998807907,
+          "fcpMs": 136,
+          "lcpMs": 136,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 334,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n预置账号登录\n新娘\n凤冠霞帔 · 共谱良缘\n预置账号登录\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n预置账号登录\n妈妈\n慈心纳吉 ",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 5,
+          "ttfbMs": 4.800000011920929,
+          "domContentLoadedMs": 51.30000001192093,
+          "loadMs": 51.40000003576279,
+          "fcpMs": 148,
+          "lcpMs": 148,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 334,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n预置账号登录\n新娘\n凤冠霞帔 · 共谱良缘\n预置账号登录\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n预置账号登录\n妈妈\n慈心纳吉 ",
+          "runtimeErrors": []
+        }
+      ],
+      "median": {
+        "ttfbMs": 4.800000011920929,
+        "domContentLoadedMs": 45.5,
+        "loadMs": 45.59999996423721,
+        "fcpMs": 136,
+        "lcpMs": 136,
+        "cls": 0,
+        "requestCount": 9,
+        "transferBytes": 67916,
+        "javascriptTransferBytes": 52905,
+        "cssTransferBytes": 13373,
+        "decodedBytes": 197286
+      }
+    },
+    {
+      "scenario": "welcome",
+      "path": "/",
+      "device": "mobile",
+      "iterations": 5,
+      "results": [
+        {
+          "iteration": 1,
+          "ttfbMs": 5.5,
+          "domContentLoadedMs": 128.19999998807907,
+          "loadMs": 152.5999999642372,
+          "fcpMs": 520,
+          "lcpMs": 520,
+          "cls": 0,
+          "requestCount": 11,
+          "transferBytes": 66940,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 73,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 2,
+          "ttfbMs": 7.800000011920929,
+          "domContentLoadedMs": 137.30000001192093,
+          "loadMs": 155.19999998807907,
+          "fcpMs": 524,
+          "lcpMs": 524,
+          "cls": 0,
+          "requestCount": 11,
+          "transferBytes": 66940,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 73,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 3,
+          "ttfbMs": 7.099999964237213,
+          "domContentLoadedMs": 163.5,
+          "loadMs": 190.29999995231628,
+          "fcpMs": 568,
+          "lcpMs": 568,
+          "cls": 0,
+          "requestCount": 11,
+          "transferBytes": 66940,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 73,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 4,
+          "ttfbMs": 4.399999976158142,
+          "domContentLoadedMs": 141.80000001192093,
+          "loadMs": 161.5,
+          "fcpMs": 520,
+          "lcpMs": 520,
+          "cls": 0,
+          "requestCount": 11,
+          "transferBytes": 66940,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 73,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 5,
+          "ttfbMs": 5.899999976158142,
+          "domContentLoadedMs": 133.0999999642372,
+          "loadMs": 144.80000001192093,
+          "fcpMs": 436,
+          "lcpMs": 436,
+          "cls": 0,
+          "requestCount": 11,
+          "transferBytes": 66940,
+          "javascriptTransferBytes": 51290,
+          "cssTransferBytes": 14423,
+          "decodedBytes": 187031,
+          "routePath": "/",
+          "appTextLength": 73,
+          "appTextPreview": "囍\n\nXISHI WEDDING · SPRING JOY\n\n囍事帮 · 迎春\n新\n春\n欢\n乐\n\n轻触开启 · 共赴良辰\n\n一岁一礼 · 一寸欢喜",
+          "runtimeErrors": []
+        }
+      ],
+      "median": {
+        "ttfbMs": 5.899999976158142,
+        "domContentLoadedMs": 137.30000001192093,
+        "loadMs": 155.19999998807907,
+        "fcpMs": 520,
+        "lcpMs": 520,
+        "cls": 0,
+        "requestCount": 11,
+        "transferBytes": 66940,
+        "javascriptTransferBytes": 51290,
+        "cssTransferBytes": 14423,
+        "decodedBytes": 187031
+      }
+    },
+    {
+      "scenario": "select-role",
+      "path": "/select-role",
+      "device": "mobile",
+      "iterations": 5,
+      "results": [
+        {
+          "iteration": 1,
+          "ttfbMs": 6,
+          "domContentLoadedMs": 211,
+          "loadMs": 222.10000002384186,
+          "fcpMs": 572,
+          "lcpMs": 572,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 286,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n新娘\n凤冠霞帔 · 共谱良缘\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n妈妈\n慈心纳吉 · 喜乐满堂\n叁\n兄弟姐妹\n\nCOMPAN",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 2,
+          "ttfbMs": 4.5,
+          "domContentLoadedMs": 117.89999997615814,
+          "loadMs": 118.19999998807907,
+          "fcpMs": 452,
+          "lcpMs": 452,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 286,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n新娘\n凤冠霞帔 · 共谱良缘\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n妈妈\n慈心纳吉 · 喜乐满堂\n叁\n兄弟姐妹\n\nCOMPAN",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 3,
+          "ttfbMs": 5,
+          "domContentLoadedMs": 96.89999997615814,
+          "loadMs": 97.19999998807907,
+          "fcpMs": 432,
+          "lcpMs": 432,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 286,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n新娘\n凤冠霞帔 · 共谱良缘\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n妈妈\n慈心纳吉 · 喜乐满堂\n叁\n兄弟姐妹\n\nCOMPAN",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 4,
+          "ttfbMs": 5.400000035762787,
+          "domContentLoadedMs": 103.40000003576279,
+          "loadMs": 104.20000004768372,
+          "fcpMs": 432,
+          "lcpMs": 432,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 286,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n新娘\n凤冠霞帔 · 共谱良缘\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n妈妈\n慈心纳吉 · 喜乐满堂\n叁\n兄弟姐妹\n\nCOMPAN",
+          "runtimeErrors": []
+        },
+        {
+          "iteration": 5,
+          "ttfbMs": 6.800000011920929,
+          "domContentLoadedMs": 156.30000001192093,
+          "loadMs": 159.19999998807907,
+          "fcpMs": 588,
+          "lcpMs": 588,
+          "cls": 0,
+          "requestCount": 9,
+          "transferBytes": 67916,
+          "javascriptTransferBytes": 52905,
+          "cssTransferBytes": 13373,
+          "decodedBytes": 197286,
+          "routePath": "/select-role",
+          "appTextLength": 286,
+          "appTextPreview": "XISHI WEDDING · SPRING GATHERING\n\n囍事帮\n·\n迎春\n\n一堂喜气，万般周全\n\n壹\n核心新人\n\nTHE COUPLE\n\n已登记新人：新郎 × 新娘\n\n新郎\n整装迎亲 · 共赴良辰\n新娘\n凤冠霞帔 · 共谱良缘\n贰\n长辈专区\n\nELDERS\n\n爸爸\n掌礼纳福 · 家业安康\n妈妈\n慈心纳吉 · 喜乐满堂\n叁\n兄弟姐妹\n\nCOMPAN",
+          "runtimeErrors": []
+        }
+      ],
+      "median": {
+        "ttfbMs": 5.400000035762787,
+        "domContentLoadedMs": 117.89999997615814,
+        "loadMs": 118.19999998807907,
+        "fcpMs": 452,
+        "lcpMs": 452,
+        "cls": 0,
+        "requestCount": 9,
+        "transferBytes": 67916,
+        "javascriptTransferBytes": 52905,
+        "cssTransferBytes": 13373,
+        "decodedBytes": 197286
+      }
+    }
+  ]
+}

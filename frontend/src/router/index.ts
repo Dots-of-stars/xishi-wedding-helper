@@ -44,6 +44,14 @@ export const router = createRouter({
                     }
                 },
                 {
+                    path: 'activity',
+                    name: 'activity',
+                    component: () => import('../components/activity/FamilyTimeline.vue'),
+                    meta: {
+                        title: '家庭动态 · 囍事帮'
+                    }
+                },
+                {
                     path: 'gifts',
                     name: 'gifts',
                     component: () => import('../components/gifts/GiftLedger.vue'),

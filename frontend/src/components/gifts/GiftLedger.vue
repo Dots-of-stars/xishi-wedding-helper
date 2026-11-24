@@ -3,6 +3,7 @@ import { nextTick, onMounted, reactive, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useGiftStore } from '../../stores/gifts';
 import { formatCurrency, formatDateTime } from '../../utils/format';
+import { toCsv } from '../../utils/csv';
 
 const giftStore = useGiftStore();
 const {
@@ -63,6 +64,30 @@ async function confirmGift(): Promise<void> {
     }
 }
 
+function exportCsv(): void {
+    if (records.value.length === 0) {
+        formMessage.value = '暂无可导出的礼金记录';
+        return;
+    }
+    const csv = toCsv(
+        ['宾客姓名', '礼金金额', '关系备注', '登记时间'],
+        records.value.map((record) => [
+            record.guestName,
+            Number(record.amount).toFixed(2),
+            record.relation || '',
+            formatDateTime(record.createdAt)
+        ])
+    );
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `礼金账本-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    formMessage.value = '礼金 CSV 已导出';
+}
+
 onMounted(async () => {
     await giftStore.load();
     await nextTick();
@@ -116,6 +141,7 @@ onMounted(async () => {
                     <span>GIFT RECORDS</span>
                     <h2>礼金记录</h2>
                 </div>
+                <button class="ghost" type="button" @click="exportCsv">导出 CSV</button>
             </header>
 
             <div v-if="loading" class="gift-loading">

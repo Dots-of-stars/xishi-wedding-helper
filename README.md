@@ -12,6 +12,8 @@
 - **AI Tool 二次鉴权**：模型不能修改服务端 ToolContext；礼金、任务工具在 Java 内部再次校验角色和数据所有权。
 - **流式体验优化**：token 按 `requestAnimationFrame` 批量提交，支持心跳、空闲超时、取消、指数退避和智能滚动。
 - **移动端优先**：任务卡片自适应网格、倒计时横幅、长辈模式、悬浮 AI 助手。
+- **家庭动态**：任务完成和礼金登记自动汇总，礼金金额脱敏。
+- **低门槛输入**：AI 快捷提问、语音创建任务、礼金 CSV 导出。
 - **新人 Canvas 背景**：新郎银白粒子汇聚心形，新娘粉色花瓣与蝴蝶；支持设备密度、帧率和动画偏好降级。
 - **数据库可信迁移**：Flyway 历史版本不可变，真实 MySQL 8 全量迁移验证。
 - **完整质量门禁**：JUnit、Vitest、Playwright、GitHub Actions。
@@ -150,12 +152,14 @@ http://localhost
 | `/` | 新春欢迎页 |
 | `/select-role` | 身份选择、登录、注册和短信登录 |
 | `/dashboard/tasks` | 任务管理 |
+| `/dashboard/activity` | 家庭动态时间线 |
 | `/dashboard/gifts` | 父母礼金账本 |
 | `/dashboard/games` | 游戏中心与 AI 主持词 |
 | `/api/auth/*` | 登录、刷新、退出、会话 |
 | `/api/tasks` | 当前成员任务 |
 | `/api/gifts` | 父母礼金账本 |
 | `/api/games` | 婚礼游戏库 |
+| `/api/activity` | 家庭协作动态 |
 | `/api/ai/agent/stream` | 登录态 AI SSE |
 | `/api/ai/host-script` | AI 主持词 SSE |
 
@@ -172,8 +176,8 @@ http://localhost
 当前结果：
 
 ```text
-49 tests
-48 passed
+53 tests
+52 passed
 1 MySQL integration test skipped by default
 ```
 
@@ -196,9 +200,9 @@ npm run test:coverage
 当前结果：
 
 ```text
-9 test files
-15 tests passed
-Core logic line coverage: 66.43%
+12 test files
+18 tests passed
+Core logic line coverage: 68.44%
 ```
 
 ### Playwright E2E
@@ -211,7 +215,7 @@ npm run test:e2e
 当前结果：
 
 ```text
-5 E2E tests passed
+6 E2E tests passed
 ```
 
 覆盖欢迎页 Router、无登录拦截、登录、父母礼金和非父母路由拦截。
@@ -243,12 +247,12 @@ npm run smoke
 
 已完成 Vue 重构前、阶段 1、阶段 2、阶段 3 的可重复基线。
 
-| 指标 | Before | Vue 阶段 3 |
+| 指标 | Before | 当前 Vue |
 | --- | ---: | ---: |
-| 欢迎页桌面 Load | 85.6 ms | 48.7 ms |
-| 身份页桌面 Load | 87.4 ms | 48.3 ms |
-| 欢迎页手机 Load | 352.0 ms | 152.5 ms |
-| `dist` gzip | 39,297 B | 93,242 B |
+| 欢迎页桌面 Load | 85.6 ms | 63.8 ms |
+| 身份页桌面 Load | 87.4 ms | 45.6 ms |
+| 欢迎页手机 Load | 352.0 ms | 155.2 ms |
+| `dist` gzip | 39,297 B | 96,770 B |
 | 页面入口 | 3 个 HTML | 1 个 HTML |
 
 初始体积增加来自 Vue、Router、Pinia 和新业务组件，但页面改为按路由懒加载。完整数据与测量方法见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)，SSE、Canvas 和长辈模式策略见 [docs/EXPERIENCE.md](docs/EXPERIENCE.md)。

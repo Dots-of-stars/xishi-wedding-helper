@@ -8,6 +8,9 @@ test('welcome enters role selection without a full document reload', async ({ pa
     await mockPublicCouple(page);
     await page.goto('/');
     await expect(page.locator('.welcome-title')).toBeVisible();
+    await page.locator('.welcome-ai-fab').click({ force: true });
+    await expect(page.getByRole('button', { name: '婚礼当天流程怎么安排？' })).toBeVisible();
+    await page.locator('.welcome-chat-close').click();
 
     await page.locator('.joy-gate').click({ force: true });
 

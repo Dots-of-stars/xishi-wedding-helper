@@ -33,7 +33,11 @@ public class GiftController {
             throw new BusinessException(403, "无权限访问礼金账本");
         }
 
-        GiftRecord record = giftService.recordGift(member.role(), request);
+        GiftRecord record = giftService.recordGift(
+                member.role(),
+                member.memberId(),
+                member.displayName(),
+                request);
         return ResponseEntity.ok(record);
     }
 
