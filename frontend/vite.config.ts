@@ -1,9 +1,8 @@
-import { fileURLToPath, URL } from 'node:url';
+import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 
-const rootDirectory = fileURLToPath(new URL('.', import.meta.url));
-
 export default defineConfig({
+    plugins: [vue()],
     server: {
         host: '0.0.0.0',
         port: Number(process.env.FRONTEND_PORT || 5173),
@@ -21,13 +20,6 @@ export default defineConfig({
     },
     build: {
         outDir: 'dist',
-        emptyOutDir: true,
-        rollupOptions: {
-            input: {
-                welcome: `${rootDirectory}index.html`,
-                selectRole: `${rootDirectory}select-role/index.html`,
-                dashboard: `${rootDirectory}dashboard/index.html`
-            }
-        }
+        emptyOutDir: true
     }
 });

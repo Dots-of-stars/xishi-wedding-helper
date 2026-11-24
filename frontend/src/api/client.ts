@@ -1,0 +1,170 @@
+import type { ApiEnvelope } from '../types/api';
+
+interface AuthAdapter {
+    getAccessToken(): string | null;
+    refresh(): Promise<string | null>;
+    onUnauthorized(): void;
+}
+
+interface RequestOptions extends Omit<RequestInit, 'body'> {
+    body?: unknown;
+    auth?: boolean;
+    retryOnUnauthorized?: boolean;
+    timeoutMs?: number;
+}
+
+let authAdapter: AuthAdapter | null = null;
+
+export class ApiError extends Error {
+    readonly status: number;
+    readonly code: number;
+
+    constructor(message: string, status = 0, code = status) {
+        super(message);
+        this.name = 'ApiError';
+        this.status = status;
+        this.code = code;
+    }
+}
+
+export function configureAuthAdapter(adapter: AuthAdapter): void {
+    authAdapter = adapter;
+}
+
+function isEnvelope(value: unknown): value is ApiEnvelope<unknown> {
+    return Boolean(
+        value
+        && typeof value === 'object'
+        && Object.prototype.hasOwnProperty.call(value, 'code')
+        && Object.prototype.hasOwnProperty.call(value, 'message')
+    );
+}
+
+async function parseResponse<T>(response: Response): Promise<T> {
+    if (response.status === 204) {
+        return undefined as T;
+    }
+
+    const text = await response.text();
+    let body: unknown = null;
+    if (text) {
+        try {
+            body = JSON.parse(text);
+        } catch {
+            throw new ApiError('服务器返回了无法解析的数据', response.status);
+        }
+    }
+
+    if (!response.ok) {
+        const message = isEnvelope(body) ? body.message : `请求失败（HTTP ${response.status}）`;
+        const code = isEnvelope(body) ? body.code : response.status;
+        throw new ApiError(message, response.status, code);
+    }
+
+    if (isEnvelope(body)) {
+        if (body.code >= 400) {
+            throw new ApiError(body.message, body.code, body.code);
+        }
+        return body.data as T;
+    }
+    return body as T;
+}
+
+async function executeFetch(
+    path: string,
+    options: RequestOptions,
+    token: string | null
+): Promise<Response> {
+    const {
+        auth: ignoredAuth,
+        retryOnUnauthorized: ignoredRetry,
+        timeoutMs = 15000,
+        body,
+        headers: inputHeaders,
+        signal,
+        ...fetchOptions
+    } = options;
+    void ignoredAuth;
+    void ignoredRetry;
+
+    const headers = new Headers(inputHeaders || {});
+    headers.set('Accept', 'application/json');
+
+    let requestBody: BodyInit | undefined;
+    if (body instanceof FormData || body instanceof Blob || typeof body === 'string') {
+        requestBody = body;
+    } else if (body !== undefined && body !== null) {
+        headers.set('Content-Type', 'application/json');
+        requestBody = JSON.stringify(body);
+    }
+
+    if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+    const abortFromCaller = () => controller.abort();
+    if (signal) {
+        if (signal.aborted) {
+            controller.abort();
+        } else {
+            signal.addEventListener('abort', abortFromCaller, { once: true });
+        }
+    }
+
+    try {
+        return await fetch(path, {
+            ...fetchOptions,
+            body: requestBody,
+            headers,
+            credentials: 'same-origin',
+            signal: controller.signal
+        });
+    } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+            throw new ApiError('请求超时，请稍后重试');
+        }
+        throw new ApiError('网络连接失败，请检查后重试');
+    } finally {
+        window.clearTimeout(timeout);
+        signal?.removeEventListener('abort', abortFromCaller);
+    }
+}
+
+export async function request<T>(
+    path: string,
+    options: RequestOptions = {}
+): Promise<T> {
+    const requiresAuth = options.auth !== false;
+    let token: string | null = null;
+
+    if (requiresAuth) {
+        token = authAdapter?.getAccessToken() || null;
+        if (!token) {
+            token = await authAdapter?.refresh() || null;
+        }
+        if (!token) {
+            authAdapter?.onUnauthorized();
+            throw new ApiError('登录已失效，请重新登录', 401);
+        }
+    }
+
+    const response = await executeFetch(path, options, token);
+    if (
+        requiresAuth
+        && response.status === 401
+        && options.retryOnUnauthorized !== false
+    ) {
+        const refreshedToken = await authAdapter?.refresh() || null;
+        if (refreshedToken) {
+            return request<T>(path, {
+                ...options,
+                retryOnUnauthorized: false
+            });
+        }
+        authAdapter?.onUnauthorized();
+    }
+
+    return parseResponse<T>(response);
+}

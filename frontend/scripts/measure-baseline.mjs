@@ -18,14 +18,21 @@ const frontendDirectory = resolve(scriptDirectory, '..');
 const projectDirectory = resolve(frontendDirectory, '..');
 const distDirectory = join(frontendDirectory, 'dist');
 const viteCli = join(frontendDirectory, 'node_modules', 'vite', 'bin', 'vite.js');
-const outputFile = join(projectDirectory, 'docs', 'baselines', 'frontend-baseline.json');
+const outputFile = join(
+    projectDirectory,
+    'docs',
+    'baselines',
+    process.env.BASELINE_OUTPUT_FILE || 'frontend-baseline-vue.json'
+);
 const previewPort = Number(process.env.BASELINE_PREVIEW_PORT || 4173);
 const previewUrl = `http://127.0.0.1:${previewPort}`;
+const externalBaseUrl = process.env.BASELINE_BASE_URL || null;
+const baseUrl = externalBaseUrl || previewUrl;
 const iterations = Number(process.env.BASELINE_ITERATIONS || 5);
 
 const scenarios = [
     { name: 'welcome', path: '/' },
-    { name: 'select-role', path: '/select-role/' }
+    { name: 'select-role', path: '/select-role' }
 ];
 
 const devices = [
@@ -343,13 +350,27 @@ async function closeTarget(browser, targetId) {
 async function measureScenario(browser, scenario, device, iteration) {
     const target = await createTarget(browser, 'about:blank');
     const client = new CdpClient(target.webSocketDebuggerUrl);
+    const runtimeErrors = [];
+    client.on('Runtime.exceptionThrown', (params) => {
+        runtimeErrors.push(
+            params.exceptionDetails?.exception?.description
+            || params.exceptionDetails?.text
+            || 'Unknown runtime exception'
+        );
+    });
+    client.on('Log.entryAdded', (params) => {
+        if (params.entry?.level === 'error') {
+            runtimeErrors.push(params.entry.text);
+        }
+    });
 
     try {
         await Promise.all([
             client.send('Page.enable'),
             client.send('Runtime.enable'),
             client.send('Network.enable'),
-            client.send('Performance.enable')
+            client.send('Performance.enable'),
+            client.send('Log.enable')
         ]);
         await client.send('Network.setCacheDisabled', { cacheDisabled: true });
         await client.send('Network.setBlockedURLs', {
@@ -387,7 +408,7 @@ async function measureScenario(browser, scenario, device, iteration) {
         });
 
         const loaded = client.waitFor('Page.loadEventFired');
-        await client.send('Page.navigate', { url: `${previewUrl}${scenario.path}` });
+        await client.send('Page.navigate', { url: `${baseUrl}${scenario.path}` });
         await loaded;
         await wait(1200);
 
@@ -415,14 +436,18 @@ async function measureScenario(browser, scenario, device, iteration) {
                     cssTransferBytes: resourceBytes((resource) =>
                         resource.name.endsWith('.css') || resource.initiatorType === 'link'),
                     decodedBytes: (navigation.decodedBodySize || 0)
-                        + resources.reduce((sum, resource) => sum + (resource.decodedBodySize || 0), 0)
+                        + resources.reduce((sum, resource) => sum + (resource.decodedBodySize || 0), 0),
+                    routePath: window.location.pathname,
+                    appTextLength: document.querySelector('#app')?.innerText?.length || 0,
+                    appTextPreview: document.querySelector('#app')?.innerText?.slice(0, 180) || ''
                 };
             })()`,
             returnByValue: true
         });
         return {
             iteration,
-            ...evaluation.result.value
+            ...evaluation.result.value,
+            runtimeErrors
         };
     } finally {
         client.close();
@@ -469,10 +494,10 @@ async function main() {
     console.log(`构建前端并记录包体积：${browserPath}`);
     const build = measureBuild();
 
-    const preview = startPreview();
+    const preview = externalBaseUrl ? null : startPreview();
     let browser;
     try {
-        await waitForUrl(previewUrl);
+        await waitForUrl(baseUrl);
         browser = await launchBrowser(browserPath);
         const measurements = [];
 
@@ -503,7 +528,7 @@ async function main() {
             generatedAt: new Date().toISOString(),
             environment: {
                 browser: browserPath,
-                previewUrl,
+                previewUrl: baseUrl,
                 iterations,
                 externalFontsBlocked: true,
                 devices,
@@ -517,7 +542,7 @@ async function main() {
         console.log(`基线已写入：${outputFile}`);
     } finally {
         await browser?.close();
-        preview.kill();
+        preview?.kill();
     }
 }
 

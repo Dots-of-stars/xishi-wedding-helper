@@ -1,6 +1,9 @@
 # 前端性能基线
 
-本文件记录 Vue 3 重构前的 Before 数据。原始数据由 Headless Edge 自动采集，保存在 [frontend-baseline.json](baselines/frontend-baseline.json)。
+本文件记录 Vue 3 重构前后的性能数据。Before 和 After 原始数据分别由 Headless Edge 自动采集：
+
+- [frontend-baseline.json](baselines/frontend-baseline.json)
+- [frontend-baseline-vue.json](baselines/frontend-baseline-vue.json)
 
 ## 测量方法
 
@@ -23,7 +26,7 @@ npm run baseline
 
 这些是本地实验室数据，适合做重构前后相对比较，不等同于公网 Lighthouse 分数或真实 4G 网络表现。
 
-## 首屏基线
+## Before：三 HTML 原生前端
 
 | 页面 | 设备 | Load | FCP / LCP | CLS | 请求数 | 传输大小 | JS | CSS |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -34,18 +37,33 @@ npm run baseline
 
 结论：本地静态资源体积不是当前最大问题，且 FCP/LCP 没有明显偏差。真正影响“丝滑感”的是多入口整页跳转、固定等待、重复 DOM 更新和持续动画。
 
-## 构建基线
+## After：Vue 3 单入口
 
-| 指标 | 当前值 |
-| --- | ---: |
-| Vite 构建耗时 | 847 ms |
-| `dist` 总体积 | 147,785 B |
-| `dist` gzip 后总体积 | 39,297 B |
-| 共用 `style.css` | 58,461 B，gzip 12,784 B |
-| 工作台脚本 | 23,755 B，gzip 8,826 B |
-| 源码行数 | `chat.js` 1,494，`style.css` 4,161 |
+| 页面 | 设备 | Load | FCP / LCP | 请求数 | 传输大小 | JS | CSS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 欢迎页 | 桌面 | 42.9 ms | 136 ms | 8 | 61.4 KB | 47.3 KB | 12.9 KB |
+| 身份页 | 桌面 | 47.5 ms | 152 ms | 9 | 64.7 KB | 50.3 KB | 12.9 KB |
+| 欢迎页 | 手机 4× CPU | 105.6 ms | 368 ms | 8 | 61.4 KB | 47.3 KB | 12.9 KB |
+| 身份页 | 手机 4× CPU | 115.3 ms | 472 ms | 9 | 64.7 KB | 50.3 KB | 12.9 KB |
 
-三个 HTML 入口共享同一份 58 KB 全局 CSS，但工作台仍需要单独加载约 24 KB 业务脚本。
+本阶段的关键收益不是把初始 JS 变小，而是完成结构迁移：
+
+- Load 时间明显下降。
+- 欢迎页到身份页不再整页刷新，也不再固定等待 620 ms。
+- 身份恢复、401 刷新和路由权限有了统一入口。
+- 身份页首次需要加载 Vue 运行时和路由代码，因此初始传输字节与手机 FCP 有所上升，这是框架化阶段的明确成本。
+
+## 构建对比
+
+| 指标 | Before | Vue 阶段 1 |
+| --- | ---: | ---: |
+| Vite 构建耗时 | 847 ms | 1,497 ms |
+| `dist` 总体积 | 147,785 B | 210,730 B |
+| `dist` gzip 后总体积 | 39,297 B | 71,987 B |
+| `style.css` | 58,461 B | 58,914 B |
+| 页面入口 | 3 个 HTML | 1 个 HTML |
+
+Vue 运行时和 Router 带来约 32.7 KB gzip 的初始框架成本，但换来了单入口、统一路由和可维护的状态边界。
 
 ## 已知交互与渲染瓶颈
 

@@ -1,6 +1,6 @@
 # 囍事帮
 
-前后端分离的婚礼筹备管理系统。Spring Boot 提供 JWT 鉴权 API，Vite 原生前端独立构建和部署。项目重点展示了 JWT、角色隔离、AI Tool Calling、SSE 流式输出、反向代理和 Docker 部署。
+前后端分离的婚礼筹备管理系统。Spring Boot 提供 JWT 鉴权 API，Vue 3 单页应用独立构建和部署。项目重点展示 JWT、角色隔离、AI Tool Calling、SSE 流式输出、前端状态管理、反向代理和 Docker 部署。
 
 ## 核心能力
 
@@ -22,7 +22,7 @@
 | AI | Spring AI、DeepSeek OpenAI-compatible API |
 | 数据 | MySQL 8、Spring Data JPA、Flyway |
 | 安全 | Spring Security、JWT、BCrypt |
-| 前端 | Vite、原生 HTML、CSS、JavaScript、Canvas、SSE、Speech Synthesis |
+| 前端 | Vue 3、TypeScript、Vue Router、Pinia、Vite、SSE、Canvas、Speech Synthesis |
 | 部署 | Docker、Docker Compose |
 
 ## 项目结构
@@ -30,11 +30,13 @@
 ```text
 wedding-helper/
 ├── src/                  # Spring Boot 后端，仅提供 /api/**
-├── frontend/             # 独立 Vite 前端
-│   ├── src/              # JS 与 CSS
-│   ├── select-role/      # 角色选择页面
-│   ├── dashboard/        # 管理工作台
-│   ├── nginx.conf        # 生产环境静态资源与 API 代理
+├── frontend/             # Vue 3 单入口前端
+│   ├── src/
+│   │   ├── api/          # 统一 API Client 与错误解析
+│   │   ├── router/       # SPA 路由与鉴权守卫
+│   │   ├── stores/       # Pinia 认证状态
+│   │   └── views/        # 欢迎、身份、工作台页面
+│   ├── nginx.conf        # SPA fallback 与 API 代理
 │   └── Dockerfile
 ├── Dockerfile            # 后端多阶段构建
 └── docker-compose.yml    # frontend + backend + MySQL
@@ -125,8 +127,9 @@ npm run dev
 | 路由 | 说明 |
 | --- | --- |
 | 前端 `/` | 新春欢迎页 |
-| 前端 `/select-role/` | 身份选择与登录 |
-| 前端 `/dashboard/` | 按角色渲染的管理工作台 |
+| 前端 `/select-role` | 身份选择、密码登录、注册和短信登录 |
+| 前端 `/dashboard` | 受保护的角色化工作台 |
+| 旧 `/select-role/`、`/dashboard/` | 自动规范化为无尾斜杠路径 |
 | `/api/auth/login` | 账号密码登录 |
 | `/api/auth/register` | 注册 |
 | `/api/auth/refresh` | 使用 HttpOnly Cookie 刷新 Access Token |
@@ -162,6 +165,14 @@ npm run build
 
 测试覆盖任务与礼金服务、接口鉴权、JWT、AI Tool 权限和公开 AI 接口。
 
+前端类型检查和构建：
+
+```powershell
+cd frontend
+npm run typecheck
+npm run build
+```
+
 真实 MySQL 8 迁移验证：
 
 ```powershell
@@ -177,7 +188,9 @@ cd frontend
 npm run baseline
 ```
 
-基线结果与 Vue 重构前的已知瓶颈见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
+基线结果与 Vue 重构前后对比见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)。
+
+前端架构和迁移边界见 [docs/FRONTEND_MIGRATION.md](docs/FRONTEND_MIGRATION.md)。
 
 ## 阿里云部署
 
