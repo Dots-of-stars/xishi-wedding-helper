@@ -121,6 +121,34 @@ AI 主持词仍使用 `POST /api/ai/host-script` 的登录态 SSE 流。
 
 `limit` 范围为 1–50。礼金事件只记录发生过礼金登记，不会向动态接口暴露金额。
 
+## 用户反馈
+
+登录成员提交反馈：
+
+```http
+POST /api/feedback
+```
+
+```json
+{
+  "page": "/dashboard/tasks",
+  "rating": 5,
+  "message": "希望倒计时更醒目"
+}
+```
+
+评分为 1–5，反馈内容最多 1000 字。管理员通过 `GET /api/feedback?limit=50` 查看，其他角色返回 403。
+
+反馈写入按成员限流：默认每分钟 3 次、每天 20 次。
+
+## 监控端点
+
+以下端点不通过前端 Nginx 暴露，生产仅由 Docker 内部网络或宿主机回环访问：
+
+- `GET /actuator/health`
+- `GET /actuator/info`
+- `GET /actuator/prometheus`
+
 ## 错误
 
 常见错误状态：

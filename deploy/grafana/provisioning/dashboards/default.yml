@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: wedding-helper
+    orgId: 1
+    folder: 囍事帮
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

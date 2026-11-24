@@ -4,18 +4,16 @@ import com.xishi.helper.exception.BusinessException;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class RateLimitService {
 
-    private static final int MAX_TRACKED_WINDOWS = 20_000;
     private final RateLimitProperties properties;
-    private final ConcurrentHashMap<String, RateWindow> windows = new ConcurrentHashMap<>();
+    private final RateLimitStore store;
 
-    public RateLimitService(RateLimitProperties properties) {
+    public RateLimitService(RateLimitProperties properties, RateLimitStore store) {
         this.properties = properties;
+        this.store = store;
     }
 
     public void checkPublicAi(String clientIp) {
@@ -60,30 +58,15 @@ public class RateLimitService {
                 300);
     }
 
+    public void checkFeedback(Long memberId) {
+        String key = memberId == null ? "unknown" : memberId.toString();
+        acquire("feedback:minute:" + key, properties.getFeedbackPerMinute(), 60);
+        acquire("feedback:day:" + key, properties.getFeedbackPerDay(), 86_400);
+    }
+
     private void acquire(String key, int limit, long windowSeconds) {
-        if (limit <= 0) {
-            return;
-        }
-        long now = System.nanoTime();
-        long windowNanos = TimeUnit.SECONDS.toNanos(windowSeconds);
-        RateWindow window = windows.computeIfAbsent(
-                key,
-                ignored -> new RateWindow(now, 0, now + windowNanos));
-
-        synchronized (window) {
-            if (now >= window.expiresAtNanos) {
-                window.startedAtNanos = now;
-                window.count = 0;
-                window.expiresAtNanos = now + windowNanos;
-            }
-            if (window.count >= limit) {
-                throw new BusinessException(429, "请求过于频繁，请稍后再试");
-            }
-            window.count++;
-        }
-
-        if (windows.size() > MAX_TRACKED_WINDOWS) {
-            windows.entrySet().removeIf(entry -> now >= entry.getValue().expiresAtNanos);
+        if (!store.tryAcquire(key, limit, windowSeconds)) {
+            throw new BusinessException(429, "请求过于频繁，请稍后再试");
         }
     }
 
@@ -93,17 +76,5 @@ public class RateLimitService {
         }
         String trimmed = value.trim();
         return trimmed.length() > 120 ? trimmed.substring(0, 120) : trimmed;
-    }
-
-    private static final class RateWindow {
-        private long startedAtNanos;
-        private int count;
-        private long expiresAtNanos;
-
-        private RateWindow(long startedAtNanos, int count, long expiresAtNanos) {
-            this.startedAtNanos = startedAtNanos;
-            this.count = count;
-            this.expiresAtNanos = expiresAtNanos;
-        }
     }
 }

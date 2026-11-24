@@ -85,7 +85,10 @@ public class SecurityConfig {
                                 "/api/auth/sms/send-code",
                                 "/api/auth/sms-login",
                                 "/api/ai/public-chat",
-                                "/api/health").permitAll()
+                                "/api/health",
+                                "/actuator/health",
+                                "/actuator/info",
+                                "/actuator/prometheus").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())

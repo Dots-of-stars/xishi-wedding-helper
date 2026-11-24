@@ -5,17 +5,24 @@
 ```mermaid
 flowchart LR
     Browser["Vue 3 SPA<br/>Vue Router + Pinia"]
+    Caddy["Caddy<br/>HTTPS + HSTS"]
     Nginx["Nginx<br/>静态资源 + /api 反向代理"]
     App["Spring Boot 4<br/>Spring MVC + WebFlux"]
     Security["Spring Security<br/>JWT + BCrypt + 限流"]
     AI["Spring AI<br/>DeepSeek"]
     MySQL[("MySQL 8<br/>Flyway 管理 Schema")]
 
-    Browser -->|"同源 HTTPS"| Nginx
+    Redis[("Redis<br/>原子限流")]
+    Prometheus["Prometheus / Grafana"]
+
+    Browser -->|"同源 HTTPS"| Caddy
+    Caddy --> Nginx
     Nginx -->|"HTTP /api"| App
     App --> Security
     App --> AI
     App --> MySQL
+    App --> Redis
+    Prometheus --> App
 ```
 
 浏览器只访问一个同源入口。Nginx 提供 Vue 静态资源并代理 `/api`，因此 Refresh Cookie、Authorization Header 和 SSE 都无需跨域。
@@ -121,6 +128,8 @@ SSE 开始前错误使用普通 HTTP 4xx/5xx JSON；流开始后 HTTP 状态已�
 - Token 中包含 `member_id` 和 `token_version`，每次请求回查数据库。
 - 退出登录递增 `token_version`，旧 Access / Refresh Token 同时失效。
 - 任务和礼金操作写入 `family_activity`；礼金动态金额脱敏。
+- 生产限流使用 Redis Lua 原子窗口；本地默认内存存储。
+- 登录成员反馈写入 `user_feedback`，管理员统一查看。
 
 ## 部署
 

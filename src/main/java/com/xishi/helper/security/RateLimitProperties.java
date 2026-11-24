@@ -19,6 +19,8 @@ public class RateLimitProperties {
     private int smsIpWindowSeconds = 3600;
     private int smsLoginPerMinutePerIp = 10;
     private int smsLoginPerFiveMinutesPerPhone = 5;
+    private int feedbackPerMinute = 3;
+    private int feedbackPerDay = 20;
     private boolean trustForwardedHeaders;
 
     public int getPublicAiPerMinute() {
@@ -115,6 +117,22 @@ public class RateLimitProperties {
 
     public void setSmsLoginPerFiveMinutesPerPhone(int smsLoginPerFiveMinutesPerPhone) {
         this.smsLoginPerFiveMinutesPerPhone = smsLoginPerFiveMinutesPerPhone;
+    }
+
+    public int getFeedbackPerMinute() {
+        return feedbackPerMinute;
+    }
+
+    public void setFeedbackPerMinute(int feedbackPerMinute) {
+        this.feedbackPerMinute = feedbackPerMinute;
+    }
+
+    public int getFeedbackPerDay() {
+        return feedbackPerDay;
+    }
+
+    public void setFeedbackPerDay(int feedbackPerDay) {
+        this.feedbackPerDay = feedbackPerDay;
     }
 
     public boolean isTrustForwardedHeaders() {

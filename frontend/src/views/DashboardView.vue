@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/auth';
 import { useUiStore } from '../stores/ui';
 import FestiveCanvas from '../components/decor/FestiveCanvas.vue';
 import ChatAssistant from '../components/ai/ChatAssistant.vue';
+import FeedbackWidget from '../components/feedback/FeedbackWidget.vue';
 
 interface MenuItem {
     path: string;
@@ -77,6 +78,12 @@ const menuItems = computed<MenuItem[]>(() => {
         description: '父母专属礼金记录',
         mark: '礼'
     };
+    const feedback: MenuItem = {
+        path: '/dashboard/feedback',
+        label: '用户反馈',
+        description: '查看家庭成员建议',
+        mark: '馈'
+    };
 
     if (auth.role === 'SIBLING') {
         return [tasks, activity];
@@ -85,7 +92,7 @@ const menuItems = computed<MenuItem[]>(() => {
         return [tasks, activity, games, gifts];
     }
     if (auth.role === 'HOST') {
-        return [tasks, activity, games];
+        return [tasks, activity, games, feedback];
     }
     return [tasks, activity, games];
 });
@@ -139,6 +146,8 @@ async function logout(): Promise<void> {
                     </span>
                 </RouterLink>
             </nav>
+
+            <FeedbackWidget />
 
             <button class="vue-logout" type="button" :disabled="loggingOut" @click="logout">
                 {{ loggingOut ? '正在退出...' : '退出登录' }}

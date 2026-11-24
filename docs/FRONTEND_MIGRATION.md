@@ -13,6 +13,7 @@
 - 旧 `/select-role/`、`/dashboard/` 路径兼容。
 - 家庭动态时间线。
 - AI 快捷提问、Web Speech 语音建任务和礼金 CSV 导出。
+- 产品内意见反馈与管理员反馈查看。
 
 任务、礼金、游戏中心、悬浮 AI 助手、新人 Canvas 背景和长辈模式都已组件化。旧的 `app.js`、`chat.js`、`auth-session.js` 和全局 `sse-client.js` 已删除，避免与 Vue 状态层和流式实现形成双轨。
 
@@ -31,6 +32,8 @@
 | `src/components/gifts/GiftLedger.vue` | 礼金汇总、提交确认和记录列表 |
 | `src/components/games/GameCenter.vue` | 游戏库、主持词 SSE 与语音播报 |
 | `src/components/activity/FamilyTimeline.vue` | 家庭任务与礼金协作动态 |
+| `src/components/feedback/FeedbackWidget.vue` | 成员评分与意见提交 |
+| `src/components/feedback/FeedbackReview.vue` | 管理员反馈查看 |
 | `src/components/ai/ChatAssistant.vue` | 登录态悬浮 AI 助手与智能滚动 |
 | `src/components/decor/FestiveCanvas.vue` | 新人专属 Canvas 粒子背景与性能降级 |
 | `src/composables/useSseStream.ts` | 统一 SSE 解析、rAF 批处理、超时、取消和重试 |
@@ -57,6 +60,7 @@
 - 未认证访问受保护页面时保留原始 `redirect`，登录成功后返回目标页面。
 - `/dashboard` 默认进入 `/dashboard/tasks`。
 - `/dashboard/activity` 展示家庭协作动态。
+- `/dashboard/feedback` 仅管理员可用。
 - 礼金路由仅允许 `FATHER`、`MOTHER`；其他角色会被守卫送回任务页。
 
 ## 构建与验收
@@ -94,3 +98,4 @@ npm run smoke
 - 悬浮助手抽屉能够打开，真实 AI 回复可以流式写入。
 - 家庭动态页面能够加载脱敏事件。
 - 礼金账本支持 CSV 导出。
+- 普通成员可提交反馈，管理员可查看反馈。

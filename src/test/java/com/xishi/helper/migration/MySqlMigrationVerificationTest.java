@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class MySqlMigrationVerificationTest {
 
-    private static final int EXPECTED_MIGRATION_COUNT = 16;
-    private static final String EXPECTED_CURRENT_VERSION = "17";
+    private static final int EXPECTED_MIGRATION_COUNT = 17;
+    private static final String EXPECTED_CURRENT_VERSION = "18";
 
     @Test
     void appliesAllMigrationsToEmptyMysqlAndBuildsExpectedSchema() throws SQLException {
@@ -61,6 +61,7 @@ class MySqlMigrationVerificationTest {
             assertTableExists(connection, "gift_record");
             assertTableExists(connection, "sms_verification_code");
             assertTableExists(connection, "family_activity");
+            assertTableExists(connection, "user_feedback");
 
             assertColumnExists(connection, "task", "owner_member_id");
             assertColumnExists(connection, "task", "due_time");
@@ -76,6 +77,9 @@ class MySqlMigrationVerificationTest {
             assertColumnExists(connection, "family_activity", "actor_name");
             assertColumnExists(connection, "family_activity", "action");
             assertColumnExists(connection, "family_activity", "summary");
+            assertColumnExists(connection, "user_feedback", "member_id");
+            assertColumnExists(connection, "user_feedback", "rating");
+            assertColumnExists(connection, "user_feedback", "message");
 
             assertIndexExists(connection, "task", "idx_task_owner_member_status");
             assertIndexExists(connection, "task", "idx_task_owner_member_due_time");
@@ -83,10 +87,12 @@ class MySqlMigrationVerificationTest {
             assertIndexExists(connection, "sms_verification_code", "idx_sms_code_lookup");
             assertIndexExists(connection, "gift_record", "idx_gift_record_created_at");
             assertIndexExists(connection, "family_activity", "idx_family_activity_created_at");
+            assertIndexExists(connection, "user_feedback", "idx_user_feedback_created_at");
 
             assertForeignKeyExists(connection, "task", "fk_task_owner_member");
             assertForeignKeyExists(connection, "agent_trace", "fk_agent_trace_member");
             assertForeignKeyExists(connection, "family_activity", "fk_family_activity_member");
+            assertForeignKeyExists(connection, "user_feedback", "fk_user_feedback_member");
 
             assertEquals(6, queryLong(connection, "SELECT COUNT(*) FROM family_member"));
             assertEquals(5, queryLong(connection, "SELECT COUNT(*) FROM game"));

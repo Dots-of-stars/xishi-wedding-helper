@@ -68,6 +68,15 @@ export const router = createRouter({
                         title: '游戏中心 · 囍事帮',
                         allowedRoles: ['GROOM', 'BRIDE', 'FATHER', 'MOTHER', 'HOST', 'OTHER']
                     }
+                },
+                {
+                    path: 'feedback',
+                    name: 'feedback',
+                    component: () => import('../components/feedback/FeedbackReview.vue'),
+                    meta: {
+                        title: '用户反馈 · 囍事帮',
+                        allowedRoles: ['HOST']
+                    }
                 }
             ]
         },

@@ -80,6 +80,26 @@ export interface FamilyActivityRecord {
     createdAt: string;
 }
 
+export interface UserFeedbackRecord {
+    id: number;
+    actorName: string;
+    role: string;
+    page?: string | null;
+    rating: number;
+    message: string;
+    createdAt: string;
+}
+
+export interface UserFeedbackRecord {
+    id: number;
+    actorName: string;
+    role: string;
+    page?: string | null;
+    rating: number;
+    message: string;
+    createdAt: string;
+}
+
 export interface FamilyActivityRecord {
     id: number;
     actorName: string;

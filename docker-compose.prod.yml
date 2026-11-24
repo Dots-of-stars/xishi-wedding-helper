@@ -1,0 +1,70 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    logging: *default-logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}"
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *default-logging
+
+  app:
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      JWT_REFRESH_COOKIE_SECURE: "true"
+      RATE_LIMIT_TRUST_FORWARDED_HEADERS: "true"
+      RATE_LIMIT_STORE: "redis"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+      REDIS_HEALTH_ENABLED: "true"
+      SMS_PROVIDER: "http"
+      SMS_DEV_MODE: "false"
+      SMS_HTTP_ENDPOINT: "${SMS_HTTP_ENDPOINT:?Set SMS_HTTP_ENDPOINT in .env}"
+      SMS_HTTP_TOKEN: "${SMS_HTTP_TOKEN:?Set SMS_HTTP_TOKEN in .env}"
+    logging: *default-logging
+
+  web:
+    logging: *default-logging
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      DOMAIN: "${DOMAIN:?Set DOMAIN in .env}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *default-logging
+
+volumes:
+  redis_data:
+  caddy_data:
+  caddy_config:

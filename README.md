@@ -14,6 +14,10 @@
 - **移动端优先**：任务卡片自适应网格、倒计时横幅、长辈模式、悬浮 AI 助手。
 - **家庭动态**：任务完成和礼金登记自动汇总，礼金金额脱敏。
 - **低门槛输入**：AI 快捷提问、语音创建任务、礼金 CSV 导出。
+- **生产级限流**：默认内存、生产 Redis，多实例共享原子限流窗口。
+- **反馈闭环**：成员产品内提交评分与建议，管理员集中查看。
+- **可观测性**：Actuator、Prometheus、Grafana、Redis Exporter 与日志轮转。
+- **可恢复性**：MySQL 自动备份、恢复脚本和真实恢复演练。
 - **新人 Canvas 背景**：新郎银白粒子汇聚心形，新娘粉色花瓣与蝴蝶；支持设备密度、帧率和动画偏好降级。
 - **数据库可信迁移**：Flyway 历史版本不可变，真实 MySQL 8 全量迁移验证。
 - **完整质量门禁**：JUnit、Vitest、Playwright、GitHub Actions。
@@ -22,11 +26,15 @@
 
 ```mermaid
 flowchart LR
-    Browser["Vue 3 SPA"] --> Nginx["Nginx 同源入口"]
+    Browser["Vue 3 SPA"] --> Caddy["Caddy HTTPS"]
+    Caddy --> Nginx["Nginx 同源入口"]
     Nginx --> API["Spring Boot /api"]
     API --> Security["JWT + Spring Security"]
     API --> AI["Spring AI / DeepSeek"]
     API --> MySQL[("MySQL 8 + Flyway")]
+    API --> Redis[("Redis 限流")]
+    Prometheus["Prometheus"] --> API
+    Grafana["Grafana"] --> Prometheus
 ```
 
 详细鉴权、SSE、Tool Calling 与部署时序见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
@@ -155,11 +163,13 @@ http://localhost
 | `/dashboard/activity` | 家庭动态时间线 |
 | `/dashboard/gifts` | 父母礼金账本 |
 | `/dashboard/games` | 游戏中心与 AI 主持词 |
+| `/dashboard/feedback` | 管理员用户反馈查看 |
 | `/api/auth/*` | 登录、刷新、退出、会话 |
 | `/api/tasks` | 当前成员任务 |
 | `/api/gifts` | 父母礼金账本 |
 | `/api/games` | 婚礼游戏库 |
 | `/api/activity` | 家庭协作动态 |
+| `/api/feedback` | 成员反馈提交与管理员查看 |
 | `/api/ai/agent/stream` | 登录态 AI SSE |
 | `/api/ai/host-script` | AI 主持词 SSE |
 
@@ -176,8 +186,8 @@ http://localhost
 当前结果：
 
 ```text
-53 tests
-52 passed
+62 tests
+61 passed
 1 MySQL integration test skipped by default
 ```
 
@@ -200,9 +210,9 @@ npm run test:coverage
 当前结果：
 
 ```text
-12 test files
-18 tests passed
-Core logic line coverage: 68.44%
+13 test files
+20 tests passed
+Core logic line coverage: 68.57%
 ```
 
 ### Playwright E2E
@@ -215,10 +225,10 @@ npm run test:e2e
 当前结果：
 
 ```text
-6 E2E tests passed
+8 E2E tests passed
 ```
 
-覆盖欢迎页 Router、无登录拦截、登录、父母礼金和非父母路由拦截。
+覆盖欢迎页 Router、无登录拦截、登录、角色权限、家庭动态、CSV 下载和用户反馈。
 
 ### 构建与类型检查
 
@@ -288,10 +298,9 @@ npm run baseline
 
 ## 已知限制
 
-- 限流当前是单实例内存实现，多副本部署需要 Redis。
-- 尚未接入真实短信网关的供应商签名校验和回执状态。
-- Canvas 和 SSE 尚未接入 APM，性能和异常依赖浏览器基线及服务日志。
-- 生产部署仍需补充域名、HTTPS、备份监控和密钥轮换流程。
+- 真实短信供应商、正式域名、DNS、ECS 和证书验证依赖实际外部账号。
+- Prometheus 告警规则和 OSS 备份任务仍需按实际云账号配置。
+- Canvas 帧率和 SSE 质量仍主要依赖浏览器基线，尚未接入前端 RUM。
 
 ## 文档
 
@@ -302,4 +311,5 @@ npm run baseline
 - [体验策略](docs/EXPERIENCE.md)
 - [性能基线](docs/PERFORMANCE.md)
 - [数据库迁移](docs/DATABASE_MIGRATIONS.md)
+- [上线与运维 Runbook](docs/PRODUCTION_READINESS.md)
 - [阿里云部署](DEPLOY_ALIYUN.md)

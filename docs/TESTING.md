@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 后端单元 | JUnit 5 + Mockito | 业务规则、乐观状态、权限异常、AI Tool 内部校验 |
 | 后端接口 | MockMvc + Spring Security | 401/403、统一响应、JWT、分页和参数校验 |
-| 数据迁移 | Flyway + 真实 MySQL 8 | V1–V17、表结构、索引、外键、种子数据 |
+| 数据迁移 | Flyway + 真实 MySQL 8 | V1–V18、反馈表、索引、外键、种子数据 |
 | 前端单元 | Vitest + jsdom | API、SSE、Store、滚动、语音输入、CSV、组件事件 |
 | 浏览器 E2E | Playwright | 公开路由、登录、刷新守卫、角色权限 |
 | 真实 Smoke | Headless Edge + 临时账号 | 真后端、真 Cookie、真 SSE、Canvas、长辈模式 |
@@ -18,6 +18,8 @@
 ```
 
 默认测试使用 H2，MySQL 迁移测试按环境变量跳过。
+
+当前结果：62 项测试，61 通过，1 项 MySQL 集成测试默认跳过。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\verify-mysql-migrations.ps1
@@ -35,9 +37,9 @@ npm run test:coverage
 
 当前结果：
 
-- 12 个测试文件。
-- 18 个测试通过。
-- API / Store / Composable / Utils 行覆盖率 68.44%。
+- 13 个测试文件。
+- 20 个测试通过。
+- API / Store / Composable / Utils 行覆盖率 68.57%。
 
 测试重点：
 
@@ -53,6 +55,7 @@ npm run test:coverage
 - 语音输入结果和失败回退。
 - CSV 逗号、引号和 BOM 转义。
 - 家庭动态加载。
+- 反馈 API 请求契约。
 
 ## Playwright E2E
 
@@ -61,7 +64,7 @@ cd frontend
 npm run test:e2e
 ```
 
-当前 6 个用例：
+当前 8 个用例：
 
 1. 欢迎页 Router 跳转不整页刷新。
 2. 未登录访问工作台返回身份页。
@@ -69,6 +72,8 @@ npm run test:e2e
 4. 父亲进入礼金账本。
 5. 非父母角色访问礼金被送回任务页。
 6. 家庭动态加载脱敏事件。
+7. 普通成员提交产品反馈。
+8. 管理员查看用户反馈。
 
 E2E 通过路由拦截模拟 API，不依赖真实数据库、短信或 AI 服务。
 
@@ -91,5 +96,6 @@ GitHub Actions 分开执行：
 - MySQL migration。
 - Frontend typecheck、coverage、build。
 - Playwright Chromium E2E。
+- Redis 原子限流脚本与 MySQL 备份恢复独立验证。
 
 任何一层失败都会阻止合并。
