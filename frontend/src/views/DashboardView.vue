@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { RouterLink, RouterView, useRouter } from 'vue-router';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { useUiStore } from '../stores/ui';
 import FestiveCanvas from '../components/decor/FestiveCanvas.vue';
@@ -15,9 +15,11 @@ interface MenuItem {
 }
 
 const router = useRouter();
+const route = useRoute();
 const auth = useAuthStore();
 const ui = useUiStore();
 const loggingOut = ref(false);
+const mobileMenuOpen = ref(false);
 const isGroomBackground = computed(() => (
     auth.role === 'GROOM' && !ui.elderMode
 ));
@@ -106,10 +108,60 @@ async function logout(): Promise<void> {
         loggingOut.value = false;
     }
 }
+
+function closeMobileMenu(): void {
+    mobileMenuOpen.value = false;
+}
+
+function toggleMobileMenu(): void {
+    mobileMenuOpen.value = !mobileMenuOpen.value;
+}
+
+function handleEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+        closeMobileMenu();
+    }
+}
+
+watch(
+    () => route.fullPath,
+    () => closeMobileMenu()
+);
+
+watch(mobileMenuOpen, (open) => {
+    document.body.classList.toggle('mobile-nav-open', open);
+});
+
+onMounted(() => {
+    document.addEventListener('keydown', handleEscape);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('keydown', handleEscape);
+    document.body.classList.remove('mobile-nav-open');
+});
 </script>
 
 <template>
     <FestiveCanvas :role="auth.role" />
+    <button
+        class="vue-mobile-menu-toggle"
+        type="button"
+        aria-controls="dashboard-sidebar"
+        :aria-expanded="mobileMenuOpen"
+        aria-label="打开导航菜单"
+        @click="toggleMobileMenu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span>菜单</span>
+    </button>
+    <button
+        class="vue-mobile-overlay"
+        :class="{ 'is-visible': mobileMenuOpen }"
+        type="button"
+        aria-label="关闭导航菜单"
+        @click="closeMobileMenu"></button>
     <div
         class="vue-dashboard"
         :class="{
@@ -117,7 +169,17 @@ async function logout(): Promise<void> {
             'is-bride-bg': isBrideBackground,
             'is-elder-mode': ui.elderMode
         }">
-        <aside class="vue-sidebar">
+        <aside
+            id="dashboard-sidebar"
+            class="vue-sidebar"
+            :class="{ 'is-mobile-open': mobileMenuOpen }">
+            <button
+                class="vue-mobile-close"
+                type="button"
+                aria-label="关闭导航菜单"
+                @click="closeMobileMenu">
+                ×
+            </button>
             <div class="vue-brand">
                 <span class="vue-brand-mark">囍</span>
                 <div>
@@ -138,7 +200,8 @@ async function logout(): Promise<void> {
                 <RouterLink
                     v-for="item in menuItems"
                     :key="item.path"
-                    :to="item.path">
+                    :to="item.path"
+                    @click="closeMobileMenu">
                     <span class="vue-nav-mark">{{ item.mark }}</span>
                     <span>
                         <strong>{{ item.label }}</strong>
@@ -147,7 +210,9 @@ async function logout(): Promise<void> {
                 </RouterLink>
             </nav>
 
-            <FeedbackWidget />
+            <div class="vue-sidebar-tools" @click="closeMobileMenu">
+                <FeedbackWidget />
+            </div>
 
             <button class="vue-logout" type="button" :disabled="loggingOut" @click="logout">
                 {{ loggingOut ? '正在退出...' : '退出登录' }}
@@ -203,6 +268,106 @@ async function logout(): Promise<void> {
     color: #eef6ff;
 }
 
+.vue-dashboard.is-groom-bg .vue-sidebar {
+    color: #eef6ff;
+    border-right: 1px solid rgba(189, 219, 250, 0.18);
+    background:
+        radial-gradient(circle at 18% 4%, rgba(186, 218, 255, 0.2), transparent 19rem),
+        linear-gradient(165deg, rgba(18, 39, 65, 0.98), rgba(3, 10, 20, 0.99));
+    box-shadow: 16px 0 54px rgba(0, 7, 18, 0.36);
+}
+
+.vue-dashboard.is-groom-bg .vue-brand-mark {
+    color: #e5f2ff;
+    border-color: rgba(204, 229, 255, 0.42);
+    background: rgba(187, 218, 255, 0.1);
+}
+
+.vue-dashboard.is-groom-bg .vue-brand small,
+.vue-dashboard.is-groom-bg .vue-profile small,
+.vue-dashboard.is-groom-bg .vue-nav small {
+    color: rgba(217, 235, 255, 0.66);
+}
+
+.vue-dashboard.is-groom-bg .vue-profile {
+    border-color: rgba(196, 224, 255, 0.18);
+    background: rgba(153, 196, 239, 0.08);
+}
+
+.vue-dashboard.is-groom-bg .vue-avatar,
+.vue-dashboard.is-groom-bg .vue-nav-mark {
+    color: #0c2137;
+    background: linear-gradient(145deg, #f4f9ff, #a9c9e8);
+}
+
+.vue-dashboard.is-groom-bg .vue-nav a {
+    color: rgba(226, 241, 255, 0.74);
+}
+
+.vue-dashboard.is-groom-bg .vue-nav a:hover,
+.vue-dashboard.is-groom-bg .vue-nav a.router-link-active {
+    color: #f4f9ff;
+    border-color: rgba(188, 220, 252, 0.25);
+    background: rgba(160, 203, 246, 0.13);
+}
+
+.vue-dashboard.is-groom-bg .vue-logout,
+.vue-dashboard.is-groom-bg .vue-sidebar :deep(.feedback-trigger) {
+    color: #e3f0ff;
+    border-color: rgba(190, 221, 252, 0.24);
+    background: rgba(148, 190, 232, 0.08);
+}
+
+.vue-dashboard.is-bride-bg .vue-sidebar {
+    color: #672b3d;
+    border-right: 1px solid rgba(185, 100, 130, 0.16);
+    background:
+        radial-gradient(circle at 17% 2%, rgba(255, 255, 255, 0.86), transparent 20rem),
+        linear-gradient(165deg, rgba(255, 246, 249, 0.96), rgba(247, 211, 224, 0.96));
+    box-shadow: 16px 0 48px rgba(133, 56, 80, 0.13);
+}
+
+.vue-dashboard.is-bride-bg .vue-brand-mark {
+    color: #9f3554;
+    border-color: rgba(177, 75, 105, 0.28);
+    background: rgba(255, 255, 255, 0.56);
+}
+
+.vue-dashboard.is-bride-bg .vue-brand small,
+.vue-dashboard.is-bride-bg .vue-profile small,
+.vue-dashboard.is-bride-bg .vue-nav small {
+    color: rgba(104, 43, 61, 0.62);
+}
+
+.vue-dashboard.is-bride-bg .vue-profile {
+    border-color: rgba(180, 92, 120, 0.15);
+    background: rgba(255, 255, 255, 0.45);
+}
+
+.vue-dashboard.is-bride-bg .vue-avatar,
+.vue-dashboard.is-bride-bg .vue-nav-mark {
+    color: #fff7fa;
+    background: linear-gradient(145deg, #d86483, #9f2f4f);
+}
+
+.vue-dashboard.is-bride-bg .vue-nav a {
+    color: rgba(102, 41, 59, 0.76);
+}
+
+.vue-dashboard.is-bride-bg .vue-nav a:hover,
+.vue-dashboard.is-bride-bg .vue-nav a.router-link-active {
+    color: #5b2032;
+    border-color: rgba(177, 75, 105, 0.2);
+    background: rgba(255, 255, 255, 0.58);
+}
+
+.vue-dashboard.is-bride-bg .vue-logout,
+.vue-dashboard.is-bride-bg .vue-sidebar :deep(.feedback-trigger) {
+    color: #812d47;
+    border-color: rgba(168, 68, 98, 0.22);
+    background: rgba(255, 255, 255, 0.45);
+}
+
 .vue-dashboard.is-groom-bg .vue-dashboard-header h1 {
     color: #f3f8ff;
     text-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
@@ -233,6 +398,16 @@ async function logout(): Promise<void> {
         radial-gradient(circle at 20% 0, rgba(255, 215, 106, 0.18), transparent 18rem),
         linear-gradient(165deg, #9e1118, #72050b);
     box-shadow: 16px 0 50px rgba(74, 8, 12, 0.17);
+}
+
+.vue-mobile-menu-toggle,
+.vue-mobile-overlay,
+.vue-mobile-close {
+    display: none;
+}
+
+.vue-sidebar-tools {
+    display: grid;
 }
 
 .vue-brand,
@@ -424,25 +599,125 @@ async function logout(): Promise<void> {
 
 @media (max-width: 860px) {
     .vue-dashboard {
-        grid-template-columns: 1fr;
+        display: block;
+        min-height: 100vh;
     }
 
     .vue-sidebar {
-        position: static;
-        height: auto;
-        padding: 18px;
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 120;
+        width: min(86vw, 320px);
+        height: 100dvh;
+        padding: 22px 18px 28px;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+            transform 240ms cubic-bezier(0.2, 0.9, 0.25, 1),
+            visibility 240ms;
+    }
+
+    .vue-sidebar.is-mobile-open {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .vue-mobile-menu-toggle {
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        z-index: 110;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 0 13px;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 13px;
+        color: #fff8df;
+        background: rgba(54, 13, 18, 0.82);
+        box-shadow: 0 8px 22px rgba(24, 5, 10, 0.18);
+        backdrop-filter: blur(10px);
+        cursor: pointer;
+    }
+
+    .is-bride-bg .vue-mobile-menu-toggle {
+        color: #69253b;
+        border-color: rgba(146, 48, 78, 0.2);
+        background: rgba(255, 248, 251, 0.86);
+    }
+
+    .vue-mobile-menu-toggle svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .vue-mobile-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 115;
+        display: block;
+        border: 0;
+        opacity: 0;
+        pointer-events: none;
+        background: rgba(25, 7, 12, 0.52);
+        backdrop-filter: blur(3px);
+        transition: opacity 220ms ease;
+    }
+
+    .vue-mobile-overlay.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .vue-mobile-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 2;
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 50%;
+        color: inherit;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    .vue-brand {
+        padding-right: 42px;
     }
 
     .vue-nav {
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        grid-template-columns: 1fr;
+        gap: 8px;
     }
 
     .vue-logout {
-        margin-top: 0;
+        margin-top: auto;
+    }
+
+    .vue-dashboard-main {
+        padding: 78px 16px 18px;
     }
 
     .vue-dashboard-header {
         display: grid;
+        gap: 14px;
+    }
+
+    .vue-header-actions {
+        flex-wrap: wrap;
+    }
+
+    :global(body.mobile-nav-open) {
+        overflow: hidden;
     }
 }
 </style>
