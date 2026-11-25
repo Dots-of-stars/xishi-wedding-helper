@@ -51,6 +51,15 @@ export const useGiftStore = defineStore('gifts', () => {
         }
     }
 
+    function reset(): void {
+        records.value = [];
+        total.value = 0;
+        count.value = 0;
+        loading.value = false;
+        submitting.value = false;
+        error.value = '';
+    }
+
     return {
         records,
         total,
@@ -60,6 +69,7 @@ export const useGiftStore = defineStore('gifts', () => {
         error,
         formattedTotal,
         load,
-        add
+        add,
+        reset
     };
 });

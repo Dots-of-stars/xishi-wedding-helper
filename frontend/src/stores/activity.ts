@@ -22,11 +22,19 @@ export const useActivityStore = defineStore('activity', () => {
         }
     }
 
+    function reset(): void {
+        records.value = [];
+        loading.value = false;
+        loaded.value = false;
+        error.value = '';
+    }
+
     return {
         records,
         loading,
         loaded,
         error,
-        load
+        load,
+        reset
     };
 });

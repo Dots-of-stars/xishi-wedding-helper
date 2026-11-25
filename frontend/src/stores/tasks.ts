@@ -111,6 +111,15 @@ export const useTaskStore = defineStore('tasks', () => {
         }
     }
 
+    function reset(): void {
+        requestSequence += 1;
+        tasks.value = [];
+        filter.value = 'ALL';
+        loading.value = false;
+        error.value = '';
+        pendingIds.value = new Set();
+    }
+
     return {
         tasks,
         filter,
@@ -122,6 +131,7 @@ export const useTaskStore = defineStore('tasks', () => {
         urgentTask,
         load,
         add,
-        complete
+        complete,
+        reset
     };
 });

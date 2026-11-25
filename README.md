@@ -225,7 +225,7 @@ npm run test:e2e
 当前结果：
 
 ```text
-11 E2E tests passed
+12 E2E tests passed
 ```
 
 覆盖欢迎页 Router、无登录拦截、登录、角色权限、家庭动态、CSV、用户反馈、新人主题和手机抽屉导航。

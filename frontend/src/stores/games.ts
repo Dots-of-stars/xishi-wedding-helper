@@ -25,11 +25,19 @@ export const useGameStore = defineStore('games', () => {
         }
     }
 
+    function reset(): void {
+        games.value = [];
+        loading.value = false;
+        loaded.value = false;
+        error.value = '';
+    }
+
     return {
         games,
         loading,
         loaded,
         error,
-        load
+        load,
+        reset
     };
 });

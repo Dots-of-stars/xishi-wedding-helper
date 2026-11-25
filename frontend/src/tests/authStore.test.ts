@@ -5,6 +5,7 @@ import {
     refreshSession
 } from '../api/auth';
 import { useAuthStore } from '../stores/auth';
+import { useTaskStore } from '../stores/tasks';
 import type { LoginProfile, SessionProfile } from '../types/api';
 
 vi.mock('../api/auth', () => ({
@@ -64,11 +65,19 @@ describe('auth store', () => {
         vi.mocked(refreshSession).mockResolvedValue(loginProfile);
         const store = useAuthStore();
         await store.refresh();
+        const tasks = useTaskStore();
+        tasks.tasks = [{
+            id: 1,
+            title: '上一账号任务',
+            ownerName: '旧用户',
+            status: 'TODO'
+        }];
 
         store.clear();
 
         expect(store.accessToken).toBeNull();
         expect(store.profile).toBeNull();
+        expect(tasks.tasks).toEqual([]);
         expect(localStorage.getItem('role')).toBeNull();
     });
 });

@@ -15,6 +15,7 @@ import type {
     SmsLoginPayload
 } from '../api/auth';
 import type { AuthProfile, LoginProfile, SessionProfile } from '../types/api';
+import { resetWorkspaceStores } from './workspace-session';
 
 let refreshInFlight: Promise<boolean> | null = null;
 
@@ -67,6 +68,7 @@ export const useAuthStore = defineStore('auth', () => {
         accessToken.value = null;
         profile.value = null;
         persistDisplayProfile(null);
+        resetWorkspaceStores();
     }
 
     async function refresh(): Promise<boolean> {
@@ -102,6 +104,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     async function login(payload: LoginPayload): Promise<AuthProfile> {
         const loginProfile = await loginRequest(payload);
+        resetWorkspaceStores();
         applyLoginProfile(loginProfile);
         const session = await getSession();
         applySessionProfile(session);
@@ -111,6 +114,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     async function register(payload: RegisterPayload): Promise<AuthProfile> {
         const loginProfile = await registerRequest(payload);
+        resetWorkspaceStores();
         applyLoginProfile(loginProfile);
         const session = await getSession();
         applySessionProfile(session);
@@ -120,6 +124,7 @@ export const useAuthStore = defineStore('auth', () => {
 
     async function loginWithSms(payload: SmsLoginPayload): Promise<AuthProfile> {
         const loginProfile = await smsLoginRequest(payload);
+        resetWorkspaceStores();
         applyLoginProfile(loginProfile);
         const session = await getSession();
         applySessionProfile(session);
