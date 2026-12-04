@@ -17,11 +17,17 @@ HTTP 状态码表达请求结果，`code` 与 HTTP 状态码保持一致。SSE �
 | 方法与路径 | 说明 |
 | --- | --- |
 | `POST /api/auth/login` | 账号密码登录，返回内存 Access Token 并通过 `Set-Cookie` 写入 HttpOnly Refresh Token |
-| `POST /api/auth/refresh` | 使用 Refresh Cookie 换取新的 Access Token |
+| `POST /api/auth/refresh` | 单次消费 Refresh Cookie，轮换 Access / Refresh Token |
 | `POST /api/auth/logout` | 清除 Refresh Cookie，并递增 `token_version` 使旧 Token 失效 |
 | `GET /api/auth/session` | 返回当前成员身份、`memberId` 和 Access Token 到期时间 |
 
 业务请求只使用 `Authorization: Bearer <access-token>`。前端不得根据 `localStorage.role` 判断权限。
+
+Refresh Token 的 SHA-256 摘要保存在 `auth_refresh_token`。同一个已消费或已吊销 Token
+再次出现时，服务端吊销整个会话族并递增成员 `token_version`，旧 Access Token 同时失效。
+
+本地控制台短信只把验证码写入服务端日志。`SMS_EXPOSE_DEBUG_CODE` 默认关闭，避免把
+cpolar 等公网隧道变成可读取验证码的接口。
 
 ## 任务
 
@@ -143,11 +149,12 @@ POST /api/feedback
 
 ## 监控端点
 
-以下端点不通过前端 Nginx 暴露，生产仅由 Docker 内部网络或宿主机回环访问：
+以下端点不通过前端 Nginx 暴露，应用端口默认只绑定宿主机回环地址：
 
 - `GET /actuator/health`
 - `GET /actuator/info`
-- `GET /actuator/prometheus`
+
+`GET /actuator/prometheus` 默认不暴露。启用监控 Compose 时才开放该端点和对应安全白名单。
 
 ## 错误
 

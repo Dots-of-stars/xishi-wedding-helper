@@ -35,6 +35,9 @@ test('groom can log in and enter the task workspace', async ({ page }) => {
     await page.locator('#vue-login-password').fill('888888');
     await page.getByRole('button', { name: '登录并进入工作台' }).click();
 
+    await expect(page).toHaveURL(/\/dashboard\/home$/);
+    await expect(page.getByRole('heading', { name: '今日待办', level: 2 })).toBeVisible();
+    await page.getByRole('link', { name: '查看全部' }).click();
     await expect(page).toHaveURL(/\/dashboard\/tasks$/);
     await expect(page.getByText('全部任务')).toBeVisible();
     await page.getByRole('button', { name: '新增任务' }).click();

@@ -64,7 +64,7 @@ test('switching accounts resets workspace without a browser refresh', async ({ p
     await page.locator('#vue-login-password').fill('888888');
     await page.getByRole('button', { name: '登录并进入工作台' }).click();
 
-    await expect(page).toHaveURL(/\/dashboard\/tasks$/);
+    await expect(page).toHaveURL(/\/dashboard\/home$/);
     await expect(page.getByText('新郎账号旧任务')).toHaveCount(0);
     await expect(page.locator('.vue-dashboard')).toHaveClass(/is-bride-bg/);
 });

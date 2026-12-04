@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class MySqlMigrationVerificationTest {
 
-    private static final int EXPECTED_MIGRATION_COUNT = 17;
-    private static final String EXPECTED_CURRENT_VERSION = "18";
+    private static final int EXPECTED_MIGRATION_COUNT = 19;
+    private static final String EXPECTED_CURRENT_VERSION = "20";
 
     @Test
     void appliesAllMigrationsToEmptyMysqlAndBuildsExpectedSchema() throws SQLException {
@@ -62,6 +62,7 @@ class MySqlMigrationVerificationTest {
             assertTableExists(connection, "sms_verification_code");
             assertTableExists(connection, "family_activity");
             assertTableExists(connection, "user_feedback");
+            assertTableExists(connection, "auth_refresh_token");
 
             assertColumnExists(connection, "task", "owner_member_id");
             assertColumnExists(connection, "task", "due_time");
@@ -80,6 +81,11 @@ class MySqlMigrationVerificationTest {
             assertColumnExists(connection, "user_feedback", "member_id");
             assertColumnExists(connection, "user_feedback", "rating");
             assertColumnExists(connection, "user_feedback", "message");
+            assertColumnExists(connection, "auth_refresh_token", "token_hash");
+            assertColumnExists(connection, "auth_refresh_token", "member_id");
+            assertColumnExists(connection, "auth_refresh_token", "family_id");
+            assertColumnExists(connection, "auth_refresh_token", "consumed_at");
+            assertColumnExists(connection, "auth_refresh_token", "revoked_at");
 
             assertIndexExists(connection, "task", "idx_task_owner_member_status");
             assertIndexExists(connection, "task", "idx_task_owner_member_due_time");
@@ -88,11 +94,19 @@ class MySqlMigrationVerificationTest {
             assertIndexExists(connection, "gift_record", "idx_gift_record_created_at");
             assertIndexExists(connection, "family_activity", "idx_family_activity_created_at");
             assertIndexExists(connection, "user_feedback", "idx_user_feedback_created_at");
+            assertIndexExists(
+                    connection,
+                    "auth_refresh_token",
+                    "idx_auth_refresh_member_family");
 
             assertForeignKeyExists(connection, "task", "fk_task_owner_member");
             assertForeignKeyExists(connection, "agent_trace", "fk_agent_trace_member");
             assertForeignKeyExists(connection, "family_activity", "fk_family_activity_member");
             assertForeignKeyExists(connection, "user_feedback", "fk_user_feedback_member");
+            assertForeignKeyExists(
+                    connection,
+                    "auth_refresh_token",
+                    "fk_auth_refresh_member");
 
             assertEquals(6, queryLong(connection, "SELECT COUNT(*) FROM family_member"));
             assertEquals(5, queryLong(connection, "SELECT COUNT(*) FROM game"));
@@ -117,6 +131,12 @@ class MySqlMigrationVerificationTest {
                             connection,
                             "SELECT COUNT(*) FROM family_member WHERE password = '888888'") > 0,
                     "Migration should not leave plaintext demo passwords");
+            assertEquals(
+                    0,
+                    queryLong(
+                            connection,
+                            "SELECT COUNT(*) FROM task WHERE BINARY title = 'Day3??????'"),
+                    "Migration should repair the malformed demo task title");
         }
     }
 

@@ -64,6 +64,9 @@ onMounted(activityStore.load);
 .activity-page {
     display: grid;
     gap: 22px;
+    max-width: 920px;
+    margin: 0 auto;
+    padding-bottom: 92px;
 }
 
 .activity-header {
@@ -74,14 +77,14 @@ onMounted(activityStore.load);
 }
 
 .activity-header > div > span {
-    color: #a5683f;
-    font-size: 10px;
+    color: var(--app-primary);
+    font-size: 12px;
     letter-spacing: 0.18em;
 }
 
 .activity-header h2 {
     margin: 6px 0;
-    color: #401c19;
+    color: var(--app-text);
     font-family: "KaiTi", serif;
     font-size: clamp(1.9rem, 4vw, 2.7rem);
     font-weight: 500;
@@ -89,16 +92,16 @@ onMounted(activityStore.load);
 
 .activity-header p {
     margin: 0;
-    color: #82675f;
+    color: var(--app-muted);
 }
 
 .activity-header button {
     min-height: 44px;
     padding: 0 16px;
-    border: 1px solid rgba(142, 0, 0, 0.16);
+    border: 1px solid var(--app-line-strong);
     border-radius: 13px;
-    color: #8e0000;
-    background: #fff;
+    color: var(--app-primary-ink);
+    background: var(--app-surface);
     font-weight: 700;
     cursor: pointer;
 }
@@ -116,10 +119,10 @@ onMounted(activityStore.load);
     align-items: center;
     gap: 15px;
     padding: 17px 19px;
-    border: 1px solid rgba(139, 92, 52, 0.1);
+    border: 1px solid var(--app-line);
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 10px 28px rgba(83, 38, 24, 0.06);
+    background: var(--app-surface);
+    box-shadow: 0 10px 28px var(--app-shadow);
 }
 
 .activity-mark {
@@ -129,26 +132,26 @@ onMounted(activityStore.load);
     flex: 0 0 auto;
     place-items: center;
     border-radius: 14px;
-    color: #7d0911;
-    background: linear-gradient(145deg, #ffe9a9, #d7a43e);
+    color: var(--app-primary-ink);
+    background: var(--app-primary-soft);
     font-family: "KaiTi", serif;
     font-size: 21px;
 }
 
 .activity-list p {
     margin: 0;
-    color: #51352f;
+    color: var(--app-text);
     line-height: 1.6;
 }
 
 .activity-list small {
-    color: #9b7d74;
+    color: var(--app-muted);
 }
 
 .activity-skeleton {
     min-height: 76px;
     border-radius: 18px;
-    background: linear-gradient(90deg, #f1e9e4, #faf6f3, #f1e9e4);
+    background: linear-gradient(90deg, var(--app-surface-2), var(--app-surface), var(--app-surface-2));
     background-size: 200% 100%;
     animation: skeleton 1.2s linear infinite;
 }
@@ -159,9 +162,9 @@ onMounted(activityStore.load);
     place-items: center;
     align-content: center;
     gap: 8px;
-    border: 1px dashed #dbc8bf;
+    border: 1px dashed var(--app-line-strong);
     border-radius: 22px;
-    color: #82675f;
+    color: var(--app-muted);
     text-align: center;
 }
 

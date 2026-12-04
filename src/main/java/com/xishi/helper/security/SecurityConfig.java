@@ -25,6 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -35,14 +36,17 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JsonMapper jsonMapper;
     private final String allowedOrigins;
+    private final boolean prometheusPublic;
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             JsonMapper jsonMapper,
-            @Value("${app.cors.allowed-origins:http://localhost:5173}") String allowedOrigins) {
+            @Value("${app.cors.allowed-origins:http://localhost:5173}") String allowedOrigins,
+            @Value("${app.monitoring.prometheus-public:false}") boolean prometheusPublic) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.jsonMapper = jsonMapper;
         this.allowedOrigins = allowedOrigins;
+        this.prometheusPublic = prometheusPublic;
     }
 
     @Bean
@@ -61,6 +65,21 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        List<String> publicEndpoints = new ArrayList<>(List.of(
+                "/api/auth/login",
+                "/api/auth/register",
+                "/api/auth/refresh",
+                "/api/auth/logout",
+                "/api/auth/sms/send-code",
+                "/api/auth/sms-login",
+                "/api/ai/public-chat",
+                "/api/health",
+                "/actuator/health",
+                "/actuator/info"));
+        if (prometheusPublic) {
+            publicEndpoints.add("/actuator/prometheus");
+        }
+
         http
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
@@ -77,18 +96,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(
-                                "/api/auth/login",
-                                "/api/auth/register",
-                                "/api/auth/refresh",
-                                "/api/auth/logout",
-                                "/api/auth/sms/send-code",
-                                "/api/auth/sms-login",
-                                "/api/ai/public-chat",
-                                "/api/health",
-                                "/actuator/health",
-                                "/actuator/info",
-                                "/actuator/prometheus").permitAll()
+                        .requestMatchers(publicEndpoints.toArray(String[]::new)).permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
@@ -105,7 +113,10 @@ public class SecurityConfig {
                 .filter(origin -> !origin.isBlank())
                 .toList());
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedHeaders(List.of(
+                HttpHeaders.AUTHORIZATION,
+                HttpHeaders.CONTENT_TYPE,
+                HttpHeaders.ACCEPT));
         configuration.setExposedHeaders(List.of(HttpHeaders.AUTHORIZATION));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);

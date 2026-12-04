@@ -4,7 +4,7 @@ import { createTask, getTasks, updateTaskStatus } from '../api/tasks';
 import type { CreateTaskPayload } from '../api/tasks';
 import type { TaskItem } from '../types/api';
 
-export type TaskFilter = 'ALL' | 'TODO' | 'DONE';
+export type TaskFilter = 'ALL' | 'TODO' | 'DOING' | 'DONE';
 
 function normalizeStatus(status: string | null | undefined): string {
     return (status || 'TODO').toUpperCase();
@@ -20,9 +20,11 @@ export const useTaskStore = defineStore('tasks', () => {
 
     const stats = computed(() => {
         const done = tasks.value.filter((task) => normalizeStatus(task.status) === 'DONE').length;
+        const doing = tasks.value.filter((task) => normalizeStatus(task.status) === 'DOING').length;
         return {
             total: tasks.value.length,
-            pending: tasks.value.length - done,
+            pending: tasks.value.length - done - doing,
+            doing,
             done
         };
     });
@@ -33,8 +35,11 @@ export const useTaskStore = defineStore('tasks', () => {
             if (filter.value === 'DONE') {
                 return status === 'DONE';
             }
+            if (filter.value === 'DOING') {
+                return status === 'DOING';
+            }
             if (filter.value === 'TODO') {
-                return status !== 'DONE';
+                return status === 'TODO';
             }
             return true;
         });

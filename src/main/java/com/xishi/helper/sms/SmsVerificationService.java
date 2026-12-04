@@ -15,6 +15,9 @@ import java.time.LocalDateTime;
 @Service
 public class SmsVerificationService {
 
+    private static final String SEND_CONFIRMATION =
+            "如果该手机号符合当前用途，验证码将发送";
+
     private final SmsVerificationCodeRepository codeRepository;
     private final SmsCodeSender smsCodeSender;
     private final PasswordEncoder passwordEncoder;
@@ -31,7 +34,7 @@ public class SmsVerificationService {
             @Value("${app.sms.code-expiration-seconds:300}") long expirationSeconds,
             @Value("${app.sms.resend-seconds:60}") long resendSeconds,
             @Value("${app.sms.max-attempts:5}") int maxAttempts,
-            @Value("${app.sms.dev-mode:true}") boolean exposeDebugCode) {
+            @Value("${app.sms.expose-debug-code:false}") boolean exposeDebugCode) {
         this.codeRepository = codeRepository;
         this.smsCodeSender = smsCodeSender;
         this.passwordEncoder = passwordEncoder;
@@ -69,10 +72,18 @@ public class SmsVerificationService {
         }
 
         return new SendSmsCodeResponse(
-                "验证码已发送",
+                SEND_CONFIRMATION,
                 expirationSeconds,
                 resendSeconds,
                 exposeDebugCode ? code : null);
+    }
+
+    public SendSmsCodeResponse suppressedResponse() {
+        return new SendSmsCodeResponse(
+                SEND_CONFIRMATION,
+                expirationSeconds,
+                resendSeconds,
+                null);
     }
 
     @Transactional

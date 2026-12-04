@@ -5,6 +5,7 @@ import { submitFeedback } from '../../api/feedback';
 
 const route = useRoute();
 const dialog = ref<HTMLDialogElement | null>(null);
+const messageInput = ref<HTMLTextAreaElement | null>(null);
 const rating = ref(5);
 const message = ref('');
 const error = ref('');
@@ -17,6 +18,8 @@ async function open(): Promise<void> {
     await nextTick();
     if (dialog.value && !dialog.value.open) {
         dialog.value.showModal();
+        await nextTick();
+        messageInput.value?.focus();
     }
 }
 
@@ -52,51 +55,53 @@ async function submit(): Promise<void> {
         意见反馈
     </button>
 
-    <dialog ref="dialog" class="feedback-dialog" @cancel.prevent="close">
-        <form @submit.prevent="submit">
-            <button class="feedback-close" type="button" aria-label="关闭" @click="close">×</button>
-            <span class="feedback-kicker">YOUR FEEDBACK</span>
-            <h2>让囍事帮更好用</h2>
-            <p>反馈会绑定当前页面，不会公开展示。</p>
+    <Teleport to="body">
+        <dialog ref="dialog" class="feedback-dialog" @cancel.prevent="close">
+            <form @submit.prevent="submit">
+                <button class="feedback-close" type="button" aria-label="关闭" @click="close">×</button>
+                <span class="feedback-kicker">YOUR FEEDBACK</span>
+                <h2>让囍事帮更好用</h2>
+                <p>反馈会绑定当前页面，不会公开展示。</p>
 
-            <div class="feedback-stars" role="group" aria-label="满意度评分">
-                <button
-                    v-for="value in 5"
-                    :key="value"
-                    type="button"
-                    :class="{ 'is-active': value <= rating }"
-                    :aria-label="`${value} 分`"
-                    @click="rating = value">
-                    {{ value }}
+                <div class="feedback-stars" role="group" aria-label="满意度评分">
+                    <button
+                        v-for="value in 5"
+                        :key="value"
+                        type="button"
+                        :class="{ 'is-active': value <= rating }"
+                        :aria-label="`${value} 分`"
+                        @click="rating = value">
+                        {{ value }}
+                    </button>
+                </div>
+
+                <textarea
+                    ref="messageInput"
+                    v-model="message"
+                    maxlength="1000"
+                    placeholder="例如：希望礼金记录可以打印，或哪个按钮不太好点..." />
+                <p v-if="error" class="feedback-error" role="alert">{{ error }}</p>
+                <p v-if="success" class="feedback-success" role="status">{{ success }}</p>
+                <button class="feedback-submit" type="submit" :disabled="submitting">
+                    {{ submitting ? '正在提交...' : '提交反馈' }}
                 </button>
-            </div>
-
-            <textarea
-                v-model="message"
-                maxlength="1000"
-                placeholder="例如：希望礼金记录可以打印，或哪个按钮不太好点..." />
-            <p v-if="error" class="feedback-error" role="alert">{{ error }}</p>
-            <p v-if="success" class="feedback-success" role="status">{{ success }}</p>
-            <button class="feedback-submit" type="submit" :disabled="submitting">
-                {{ submitting ? '正在提交...' : '提交反馈' }}
-            </button>
-        </form>
-    </dialog>
+            </form>
+        </dialog>
+    </Teleport>
 </template>
 
 <style scoped>
 .feedback-trigger {
     min-height: 42px;
-    border: 1px solid rgba(255, 222, 130, 0.22);
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
     border-radius: 13px;
-    color: rgba(255, 247, 221, 0.82);
-    background: rgba(255, 255, 255, 0.06);
+    color: currentColor;
+    background: color-mix(in srgb, var(--app-surface, #fff) 18%, transparent);
     cursor: pointer;
 }
 
 .feedback-trigger:hover {
-    color: #fff7dd;
-    background: rgba(255, 255, 255, 0.11);
+    background: color-mix(in srgb, var(--app-surface, #fff) 34%, transparent);
 }
 
 .feedback-dialog {
@@ -108,7 +113,7 @@ async function submit(): Promise<void> {
 }
 
 .feedback-dialog::backdrop {
-    background: rgba(42, 6, 8, 0.62);
+    background: color-mix(in srgb, var(--app-text, #290c12) 48%, transparent);
     backdrop-filter: blur(6px);
 }
 
@@ -118,7 +123,11 @@ async function submit(): Promise<void> {
     gap: 13px;
     padding: 30px;
     border-radius: 24px;
-    background: #fffaf5;
+    border: 1px solid var(--app-line, rgba(90, 55, 80, 0.12));
+    color: var(--app-text, #401c19);
+    background:
+        radial-gradient(circle at 92% 0, color-mix(in srgb, var(--app-primary, #c62828) 10%, transparent), transparent 13rem),
+        var(--app-surface, #fffaf5);
 }
 
 .feedback-close {
@@ -127,22 +136,22 @@ async function submit(): Promise<void> {
     right: 15px;
     width: 36px;
     height: 36px;
-    border: 1px solid rgba(142, 0, 0, 0.14);
+    border: 1px solid var(--app-line-strong, rgba(142, 0, 0, 0.14));
     border-radius: 50%;
-    color: #8e0000;
-    background: #fff;
+    color: var(--app-primary, #8e0000);
+    background: var(--app-surface, #fff);
     cursor: pointer;
 }
 
 .feedback-kicker {
-    color: #a5683f;
-    font-size: 10px;
+    color: var(--app-primary, #a5683f);
+    font-size: 12px;
     letter-spacing: 0.16em;
 }
 
 .feedback-dialog h2 {
     margin: 0;
-    color: #401c19;
+    color: var(--app-text, #401c19);
     font-family: "KaiTi", serif;
     font-size: 30px;
     font-weight: 500;
@@ -150,7 +159,7 @@ async function submit(): Promise<void> {
 
 .feedback-dialog p {
     margin: 0;
-    color: #82675f;
+    color: var(--app-muted, #82675f);
 }
 
 .feedback-stars {
@@ -161,26 +170,28 @@ async function submit(): Promise<void> {
 .feedback-stars button {
     width: 42px;
     height: 42px;
-    border: 1px solid #e4d5ce;
+    border: 1px solid var(--app-line-strong, #e4d5ce);
     border-radius: 13px;
-    color: #9d7e74;
-    background: #fff;
+    color: var(--app-muted, #9d7e74);
+    background: var(--app-surface-2, #fff);
     font-weight: 800;
     cursor: pointer;
 }
 
 .feedback-stars button.is-active {
-    color: #7d0911;
-    border-color: #e1b94f;
-    background: #f6d67d;
+    color: var(--app-primary-ink, #7d0911);
+    border-color: var(--app-primary, #e1b94f);
+    background: var(--app-primary-soft, #f6d67d);
 }
 
 .feedback-dialog textarea {
     min-height: 120px;
     padding: 12px 13px;
-    border: 1px solid #e4d5ce;
+    border: 1px solid var(--app-line-strong, #e4d5ce);
     border-radius: 13px;
     resize: vertical;
+    color: var(--app-text, #401c19);
+    background: var(--app-surface-2, #fff);
 }
 
 .feedback-error {
@@ -195,8 +206,8 @@ async function submit(): Promise<void> {
     min-height: 46px;
     border: 0;
     border-radius: 13px;
-    color: #fff8df;
-    background: linear-gradient(135deg, #c62828, #8e0000);
+    color: var(--app-hero-text, #fff8df);
+    background: var(--app-primary, #c62828);
     font-weight: 700;
     cursor: pointer;
 }

@@ -58,6 +58,9 @@ onMounted(load);
 .feedback-review {
     display: grid;
     gap: 20px;
+    max-width: 920px;
+    margin: 0 auto;
+    padding-bottom: 92px;
 }
 
 header {
@@ -68,14 +71,14 @@ header {
 }
 
 header span {
-    color: #a5683f;
-    font-size: 10px;
+    color: var(--app-primary);
+    font-size: 12px;
     letter-spacing: 0.18em;
 }
 
 h2 {
     margin: 6px 0;
-    color: #401c19;
+    color: var(--app-text);
     font-family: "KaiTi", serif;
     font-size: 34px;
     font-weight: 500;
@@ -83,16 +86,16 @@ h2 {
 
 header p {
     margin: 0;
-    color: #82675f;
+    color: var(--app-muted);
 }
 
 header button {
     min-height: 44px;
     padding: 0 16px;
-    border: 1px solid rgba(142, 0, 0, 0.16);
+    border: 1px solid var(--app-line-strong);
     border-radius: 13px;
-    color: #8e0000;
-    background: #fff;
+    color: var(--app-primary-ink);
+    background: var(--app-surface);
     font-weight: 700;
     cursor: pointer;
 }
@@ -108,8 +111,8 @@ header button {
     gap: 14px;
     padding: 18px;
     border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 10px 28px rgba(83, 38, 24, 0.07);
+    background: var(--app-surface);
+    box-shadow: 0 10px 28px var(--app-shadow);
 }
 
 .feedback-score {
@@ -117,19 +120,19 @@ header button {
     display: grid;
     place-items: center;
     border-radius: 14px;
-    color: #7d0911;
-    background: #f3d278;
+    color: var(--app-primary-ink);
+    background: var(--app-primary-soft);
     font-weight: 800;
 }
 
 .feedback-list p {
     margin: 8px 0;
-    color: #51352f;
+    color: var(--app-text);
     line-height: 1.7;
 }
 
 .feedback-list small {
-    color: #9b7d74;
+    color: var(--app-muted);
 }
 
 .feedback-loading {
@@ -140,7 +143,7 @@ header button {
 .feedback-loading article {
     min-height: 90px;
     border-radius: 18px;
-    background: linear-gradient(90deg, #f1e9e4, #faf6f3, #f1e9e4);
+    background: linear-gradient(90deg, var(--app-surface-2), var(--app-surface), var(--app-surface-2));
     background-size: 200% 100%;
     animation: skeleton 1.2s linear infinite;
 }
@@ -149,9 +152,9 @@ header button {
     min-height: 220px;
     display: grid;
     place-items: center;
-    border: 1px dashed #dbc8bf;
+    border: 1px dashed var(--app-line-strong);
     border-radius: 20px;
-    color: #82675f;
+    color: var(--app-muted);
 }
 
 @keyframes skeleton {

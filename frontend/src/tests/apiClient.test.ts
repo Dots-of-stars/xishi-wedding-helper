@@ -62,4 +62,19 @@ describe('API client', () => {
         const options = fetchMock.mock.calls[0][1] as RequestInit;
         expect((options.headers as Headers).get('Accept')).toBe('text/event-stream');
     });
+
+    it('turns a gateway HTML error into a readable service message', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+            '<html><body>502 Bad Gateway</body></html>',
+            {
+                status: 502,
+                headers: { 'Content-Type': 'text/html' }
+            }
+        )));
+
+        await expect(request('/api/test')).rejects.toMatchObject({
+            message: '服务暂时不可用，请稍后重试',
+            status: 502
+        });
+    });
 });

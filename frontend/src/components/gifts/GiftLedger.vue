@@ -20,6 +20,7 @@ const form = reactive({
     relation: ''
 });
 const formMessage = ref('');
+const formOpen = ref(false);
 const confirmDialog = ref<HTMLDialogElement | null>(null);
 
 function openConfirm(): void {
@@ -55,6 +56,7 @@ async function confirmGift(): Promise<void> {
         form.amount = '';
         form.relation = '';
         formMessage.value = '礼金已登记成功';
+        formOpen.value = false;
         closeConfirm();
     } catch (submitError) {
         formMessage.value = submitError instanceof Error
@@ -105,14 +107,53 @@ onMounted(async () => {
             <span class="gift-seal" aria-hidden="true">礼</span>
         </section>
 
-        <section class="gift-form-card">
+        <section class="gift-list-card">
+            <header>
+                <div>
+                    <span>GIFT RECORDS</span>
+                    <h2>礼金记录</h2>
+                </div>
+                <div class="gift-list-actions">
+                    <button class="ghost" type="button" @click="exportCsv">导出 CSV</button>
+                    <button class="gift-add" type="button" @click="formOpen = !formOpen">
+                        {{ formOpen ? '收起' : '＋ 记一笔' }}
+                    </button>
+                </div>
+            </header>
+
+            <div v-if="loading" class="gift-loading">
+                <span v-for="index in 4" :key="index"></span>
+            </div>
+            <div v-else-if="error" class="gift-empty">
+                <strong>账本加载失败</strong>
+                <p>{{ error }}</p>
+                <button class="ghost" type="button" @click="giftStore.load">重试</button>
+            </div>
+            <div v-else-if="records.length === 0" class="gift-empty">
+                <strong>还没有礼金记录</strong>
+                <p>登记第一份心意后，会自动计入总额。</p>
+            </div>
+            <div v-else class="gift-records">
+                <article v-for="record in records" :key="record.id">
+                    <span class="record-mark">{{ record.guestName.slice(0, 1) }}</span>
+                    <div>
+                        <strong>{{ record.guestName }}</strong>
+                        <small>{{ record.relation || '关系未备注' }} · {{ formatDateTime(record.createdAt) }}</small>
+                    </div>
+                    <strong class="record-amount">{{ formatCurrency(Number(record.amount)) }}</strong>
+                </article>
+            </div>
+        </section>
+
+        <Transition name="gift-form">
+        <section v-if="formOpen" class="gift-form-card">
             <header>
                 <div>
                     <span>NEW RECORD</span>
                     <h2>登记一笔礼金</h2>
                     <p>提交前会再次确认金额，避免婚礼现场误触。</p>
                 </div>
-                <button class="ghost" type="button" @click="giftStore.load">刷新账本</button>
+                <button class="ghost" type="button" @click="formOpen = false">关闭</button>
             </header>
 
             <form @submit.prevent="openConfirm">
@@ -134,39 +175,7 @@ onMounted(async () => {
             </form>
             <p v-if="formMessage" class="form-message" role="status">{{ formMessage }}</p>
         </section>
-
-        <section class="gift-list-card">
-            <header>
-                <div>
-                    <span>GIFT RECORDS</span>
-                    <h2>礼金记录</h2>
-                </div>
-                <button class="ghost" type="button" @click="exportCsv">导出 CSV</button>
-            </header>
-
-            <div v-if="loading" class="gift-loading">
-                <span v-for="index in 4" :key="index"></span>
-            </div>
-            <div v-else-if="error" class="gift-empty">
-                <strong>账本加载失败</strong>
-                <p>{{ error }}</p>
-                <button class="ghost" type="button" @click="giftStore.load">重试</button>
-            </div>
-            <div v-else-if="records.length === 0" class="gift-empty">
-                <strong>还没有礼金记录</strong>
-                <p>登记第一份心意后，会自动计入总额。</p>
-            </div>
-            <div v-else class="gift-records">
-                <article v-for="record in records" :key="record.id">
-                    <span class="record-mark">囍</span>
-                    <div>
-                        <strong>{{ record.guestName }}</strong>
-                        <small>{{ record.relation || '关系未备注' }} · {{ formatDateTime(record.createdAt) }}</small>
-                    </div>
-                    <strong class="record-amount">{{ formatCurrency(Number(record.amount)) }}</strong>
-                </article>
-            </div>
-        </section>
+        </Transition>
 
         <dialog ref="confirmDialog" class="gift-confirm" @cancel.prevent="closeConfirm">
             <form @submit.prevent="confirmGift">
@@ -192,20 +201,24 @@ onMounted(async () => {
 <style scoped>
 .gift-ledger {
     display: grid;
-    gap: 20px;
+    gap: 14px;
+    max-width: 920px;
+    margin: 0 auto;
+    padding-bottom: 92px;
 }
 
 .gift-summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: clamp(24px, 4vw, 38px);
+    padding: 24px;
+    border: 1px solid var(--app-hero-line);
     border-radius: 24px;
-    color: #fff8df;
+    color: var(--app-hero-text);
     background:
-        radial-gradient(circle at 90% 20%, rgba(255, 224, 130, 0.2), transparent 14rem),
-        linear-gradient(135deg, #a7141b, #71060b);
-    box-shadow: 0 20px 45px rgba(113, 6, 11, 0.2);
+        radial-gradient(circle at 90% 20%, color-mix(in srgb, var(--app-primary-soft) 20%, transparent), transparent 14rem),
+        var(--app-hero-bg);
+    box-shadow: 0 20px 45px var(--app-shadow-strong);
 }
 
 .gift-summary span,
@@ -215,42 +228,42 @@ onMounted(async () => {
 }
 
 .gift-summary > div > span {
-    color: rgba(255, 248, 223, 0.68);
+    color: var(--app-hero-muted);
 }
 
 .gift-summary strong {
     margin: 8px 0;
-    color: #ffe08a;
-    font-size: clamp(2.2rem, 6vw, 4.3rem);
+    color: var(--app-hero-text);
+    font-size: clamp(2.2rem, 8vw, 4rem);
     letter-spacing: 0.02em;
 }
 
 .gift-summary p {
     margin: 0;
-    color: rgba(255, 248, 223, 0.72);
+    color: var(--app-hero-muted);
 }
 
 .gift-seal {
-    width: 104px;
-    height: 104px;
+    width: 82px;
+    height: 82px;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(255, 224, 138, 0.5);
-    border-radius: 30px;
-    color: #7d0911;
-    background: #f2ca6c;
+    border: 1px solid var(--app-hero-line);
+    border-radius: 24px;
+    color: var(--app-primary-ink);
+    background: var(--app-primary-soft);
     font-family: "KaiTi", serif;
-    font-size: 52px;
+    font-size: 40px;
     transform: rotate(4deg);
 }
 
 .gift-form-card,
 .gift-list-card {
-    padding: 24px;
-    border: 1px solid rgba(139, 92, 52, 0.1);
+    padding: 18px;
+    border: 1px solid var(--app-line);
     border-radius: 22px;
-    background: #fff;
-    box-shadow: 0 13px 34px rgba(83, 38, 24, 0.07);
+    background: var(--app-surface);
+    box-shadow: 0 13px 34px var(--app-shadow);
 }
 
 header {
@@ -262,14 +275,14 @@ header {
 }
 
 header span {
-    color: #a5683f;
-    font-size: 10px;
+    color: var(--app-primary);
+    font-size: 12px;
     letter-spacing: 0.18em;
 }
 
 h2 {
     margin: 5px 0;
-    color: #401c19;
+    color: var(--app-text);
     font-family: "KaiTi", serif;
     font-size: 27px;
     font-weight: 500;
@@ -277,7 +290,7 @@ h2 {
 
 header p {
     margin: 0;
-    color: #82675f;
+    color: var(--app-muted);
 }
 
 .gift-form-card form {
@@ -293,17 +306,17 @@ label {
 }
 
 label span {
-    color: #75554d;
+    color: var(--app-muted);
     font-size: 12px;
 }
 
 input {
     min-height: 46px;
     padding: 0 13px;
-    border: 1px solid #e4d5ce;
+    border: 1px solid var(--app-line-strong);
     border-radius: 12px;
-    color: #401c19;
-    background: #fffdfb;
+    color: var(--app-text);
+    background: var(--app-surface-2);
 }
 
 .primary,
@@ -317,14 +330,36 @@ input {
 
 .primary {
     border: 0;
-    color: #fff8df;
-    background: linear-gradient(135deg, #c62828, #8e0000);
+    color: var(--app-hero-text);
+    background: var(--app-primary);
+    box-shadow: 0 9px 20px color-mix(in srgb, var(--app-primary) 22%, transparent);
 }
 
 .ghost {
-    border: 1px solid rgba(142, 0, 0, 0.16);
-    color: #8e0000;
-    background: #fff;
+    border: 1px solid var(--app-line-strong);
+    color: var(--app-primary-ink);
+    background: var(--app-surface);
+}
+
+.gift-list-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.ghost,
+.gift-add {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gift-add {
+    border: 0;
+    color: var(--app-hero-text);
+    background: var(--app-primary);
 }
 
 .form-message {
@@ -341,22 +376,27 @@ input {
     display: flex;
     align-items: center;
     gap: 13px;
-    padding: 14px;
-    border-radius: 15px;
-    background: #fcf8f5;
+    padding: 12px 3px;
+    border-bottom: 1px solid var(--app-line);
+    border-radius: 0;
+    background: transparent;
+}
+
+.gift-records article:last-child {
+    border-bottom: 0;
 }
 
 .record-mark {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     display: grid;
     flex: 0 0 auto;
     place-items: center;
-    border-radius: 13px;
-    color: #fff;
-    background: #c62828;
-    font-family: "KaiTi", serif;
-    font-size: 20px;
+    border-radius: 50%;
+    color: var(--app-primary-ink);
+    background: var(--app-primary-soft);
+    font-family: var(--app-display-font);
+    font-size: 17px;
 }
 
 .gift-records article > div {
@@ -370,12 +410,12 @@ input {
 
 .gift-records small {
     margin-top: 4px;
-    color: #937770;
+    color: var(--app-muted);
 }
 
 .record-amount {
-    color: #b71c1c;
-    font-size: 18px;
+    color: var(--app-primary);
+    font-size: 15px;
 }
 
 .gift-loading {
@@ -386,7 +426,7 @@ input {
 .gift-loading span {
     height: 66px;
     border-radius: 15px;
-    background: linear-gradient(90deg, #f1e9e4, #faf6f3, #f1e9e4);
+    background: linear-gradient(90deg, var(--app-surface-2), var(--app-surface), var(--app-surface-2));
     background-size: 200% 100%;
     animation: skeleton 1.2s linear infinite;
 }
@@ -397,7 +437,7 @@ input {
     place-items: center;
     align-content: center;
     gap: 8px;
-    color: #82675f;
+    color: var(--app-muted);
     text-align: center;
 }
 
@@ -463,6 +503,19 @@ input {
     margin-top: 10px;
 }
 
+.gift-form-enter-active,
+.gift-form-leave-active {
+    transition:
+        opacity 180ms ease,
+        transform 180ms ease;
+}
+
+.gift-form-enter-from,
+.gift-form-leave-to {
+    opacity: 0;
+    transform: translateY(-8px);
+}
+
 @keyframes skeleton {
     to {
         background-position: -200% 0;
@@ -475,9 +528,31 @@ input {
     }
 
     .gift-seal {
-        width: 76px;
-        height: 76px;
-        font-size: 38px;
+        width: 68px;
+        height: 68px;
+        font-size: 32px;
+    }
+
+    .gift-ledger {
+        gap: 12px;
+    }
+
+    .gift-summary {
+        padding: 21px;
+        border-radius: 23px;
+    }
+
+    .gift-list-card,
+    .gift-form-card {
+        padding: 16px;
+    }
+
+    .gift-list-card > header {
+        align-items: center;
+    }
+
+    .gift-list-card h2 {
+        font-size: 22px;
     }
 }
 </style>

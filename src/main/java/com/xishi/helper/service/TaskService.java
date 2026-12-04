@@ -63,7 +63,7 @@ public class TaskService {
         return createTask(
                 currentMemberId(toolContext),
                 currentDisplayName(toolContext),
-                new CreateTaskRequest(title, currentDisplayName(toolContext)));
+                new CreateTaskRequest(title, null));
     }
 
     @Tool(name = "getTasks", description = "查询当前登录用户的任务列表，可按任务状态过滤")

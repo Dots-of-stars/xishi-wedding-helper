@@ -3,16 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
-    <meta name="theme-color" content="#8e0000">
+    <meta name="theme-color" content="#f8f3ff">
     <title>囍事帮</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <style>
+        html,
+        body,
+        #app {
+            min-height: 100%;
+            margin: 0;
+        }
+
+        html {
+            background: #f8f3ff;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 0;
+            color: #3b252d;
+            background:
+                radial-gradient(circle at 50% -5%, #fff 0%, transparent 34rem),
+                linear-gradient(155deg, #f7f2ff, #fff3f7 52%, #edf5ff);
+        }
+
+        #app {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
 </head>
 <body>
+    <script>
+        (function () {
+            var path = window.location.pathname;
+            if (path === '/' || path === '/index.html') {
+                document.body.classList.add('welcome-body');
+            } else if (path.indexOf('/select-role') === 0) {
+                document.body.classList.add('home-body');
+            } else if (path.indexOf('/dashboard') === 0) {
+                document.body.classList.add('dashboard-body');
+            }
+        })();
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
 </body>

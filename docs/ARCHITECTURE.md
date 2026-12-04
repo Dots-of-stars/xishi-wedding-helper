@@ -126,6 +126,7 @@ SSE 开始前错误使用普通 HTTP 4xx/5xx JSON；流开始后 HTTP 状态已�
 - `owner_name` 只作为展示快照。
 - 礼金接口和礼金 Tool 仅允许 `FATHER`、`MOTHER`。
 - Token 中包含 `member_id` 和 `token_version`，每次请求回查数据库。
+- 每个 Refresh Token 只消费一次；轮换后旧 Token 重放会吊销会话族并递增 `token_version`。
 - 退出登录递增 `token_version`，旧 Access / Refresh Token 同时失效。
 - 任务和礼金操作写入 `family_activity`；礼金动态金额脱敏。
 - 生产限流使用 Redis Lua 原子窗口；本地默认内存存储。

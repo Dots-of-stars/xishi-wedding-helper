@@ -31,10 +31,7 @@ public class TaskController {
         return taskService.createTask(
                 member.memberId(),
                 member.displayName(),
-                new CreateTaskRequest(
-                        request.title(),
-                        member.displayName(),
-                        request.dueTime()));
+                request);
     }
 
     @GetMapping

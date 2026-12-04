@@ -66,11 +66,12 @@ public class SmsAuthController {
 
         String phone = SmsVerificationService.normalizePhone(request.phone());
         rateLimitService.checkSmsCode(clientIpResolver.resolve(httpRequest), phone);
-        if (purpose == SmsPurpose.REGISTER && memberRepository.existsByPhone(phone)) {
-            throw new BusinessException(409, "该手机号已绑定账号");
+        boolean accountExists = memberRepository.findByPhone(phone).isPresent();
+        if (purpose == SmsPurpose.REGISTER && accountExists) {
+            return ResponseEntity.ok(smsVerificationService.suppressedResponse());
         }
-        if (purpose == SmsPurpose.LOGIN && memberRepository.findByPhone(phone).isEmpty()) {
-            throw new BusinessException(404, "该手机号尚未绑定账号");
+        if (purpose == SmsPurpose.LOGIN && !accountExists) {
+            return ResponseEntity.ok(smsVerificationService.suppressedResponse());
         }
 
         return ResponseEntity.ok(smsVerificationService.sendCode(phone, purpose));
@@ -83,7 +84,7 @@ public class SmsAuthController {
         String phone = SmsVerificationService.normalizePhone(request.phone());
         rateLimitService.checkSmsLogin(clientIpResolver.resolve(httpRequest), phone);
         Member member = memberRepository.findByPhone(phone)
-                .orElseThrow(() -> new BusinessException(404, "该手机号尚未绑定账号"));
+                .orElseThrow(() -> new BusinessException(401, "手机号或验证码不正确"));
 
         smsVerificationService.verifyCode(phone, SmsPurpose.LOGIN, request.code());
         AuthSessionResult session = authTokenService.createSession(member);

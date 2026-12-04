@@ -261,17 +261,20 @@ onBeforeUnmount(() => {
 .game-center {
     display: grid;
     gap: 20px;
+    max-width: 920px;
+    margin: 0 auto;
+    padding-bottom: 92px;
 }
 
 .game-intro span {
-    color: #a5683f;
-    font-size: 10px;
+    color: var(--app-primary);
+    font-size: 12px;
     letter-spacing: 0.18em;
 }
 
 .game-intro h2 {
     margin: 6px 0;
-    color: #401c19;
+    color: var(--app-text);
     font-family: "KaiTi", serif;
     font-size: clamp(1.8rem, 4vw, 2.6rem);
     font-weight: 500;
@@ -279,7 +282,7 @@ onBeforeUnmount(() => {
 
 .game-intro p {
     margin: 0;
-    color: #82675f;
+    color: var(--app-muted);
 }
 
 .game-grid {
@@ -296,19 +299,19 @@ onBeforeUnmount(() => {
     min-height: 250px;
     padding: 24px;
     overflow: hidden;
-    border: 1px solid rgba(139, 92, 52, 0.1);
+    border: 1px solid var(--app-line);
     border-radius: 22px;
-    color: #401c19;
+    color: var(--app-text);
     text-align: left;
-    background: #fff;
-    box-shadow: 0 13px 34px rgba(83, 38, 24, 0.08);
+    background: var(--app-surface);
+    box-shadow: 0 13px 34px var(--app-shadow);
     cursor: pointer;
     transition: 180ms ease;
 }
 
 .game-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 20px 42px rgba(83, 38, 24, 0.14);
+    box-shadow: 0 20px 42px var(--app-shadow-strong);
 }
 
 .game-mark {
@@ -317,8 +320,8 @@ onBeforeUnmount(() => {
     display: grid;
     place-items: center;
     border-radius: 18px;
-    color: #7d0911;
-    background: linear-gradient(145deg, #ffe9a9, #d7a43e);
+    color: var(--app-primary-ink);
+    background: var(--app-primary-soft);
     font-family: "KaiTi", serif;
     font-size: 28px;
 }
@@ -327,8 +330,8 @@ onBeforeUnmount(() => {
     position: absolute;
     top: 24px;
     right: 24px;
-    color: #a5683f;
-    font-size: 11px;
+    color: var(--app-primary);
+    font-size: 12px;
 }
 
 .game-card strong {
@@ -339,19 +342,19 @@ onBeforeUnmount(() => {
     display: -webkit-box;
     overflow: hidden;
     margin: 0;
-    color: #82675f;
+    color: var(--app-muted);
     line-height: 1.7;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
 }
 
 .game-card small {
-    color: #a48981;
+    color: var(--app-muted);
 }
 
 .game-open-hint {
     margin-top: auto;
-    color: #b71c1c;
+    color: var(--app-primary);
     font-size: 12px;
     font-weight: 700;
 }
@@ -359,7 +362,7 @@ onBeforeUnmount(() => {
 .game-skeleton {
     min-height: 250px;
     border-radius: 22px;
-    background: linear-gradient(90deg, #f1e9e4, #faf6f3, #f1e9e4);
+    background: linear-gradient(90deg, var(--app-surface-2), var(--app-surface), var(--app-surface-2));
     background-size: 200% 100%;
     animation: skeleton 1.2s linear infinite;
 }
@@ -371,9 +374,9 @@ onBeforeUnmount(() => {
     align-content: center;
     gap: 10px;
     padding: 30px;
-    border: 1px dashed #dbc8bf;
+    border: 1px dashed var(--app-line-strong);
     border-radius: 22px;
-    color: #75554d;
+    color: var(--app-muted);
     text-align: center;
 }
 
@@ -388,7 +391,7 @@ onBeforeUnmount(() => {
 }
 
 .game-dialog::backdrop {
-    background: rgba(53, 10, 12, 0.62);
+    background: color-mix(in srgb, var(--app-text) 52%, transparent);
     backdrop-filter: blur(6px);
 }
 
@@ -397,7 +400,11 @@ onBeforeUnmount(() => {
     display: grid;
     gap: 20px;
     padding: clamp(22px, 4vw, 38px);
-    background: #fffaf5;
+    border: 1px solid var(--app-line);
+    color: var(--app-text);
+    background:
+        radial-gradient(circle at 90% 0, color-mix(in srgb, var(--app-primary) 10%, transparent), transparent 15rem),
+        var(--app-surface);
 }
 
 .dialog-close {
@@ -406,10 +413,10 @@ onBeforeUnmount(() => {
     right: 18px;
     width: 38px;
     height: 38px;
-    border: 1px solid rgba(142, 0, 0, 0.14);
+    border: 1px solid var(--app-line-strong);
     border-radius: 50%;
-    color: #8e0000;
-    background: #fff;
+    color: var(--app-primary);
+    background: var(--app-surface);
     cursor: pointer;
 }
 
@@ -421,8 +428,8 @@ onBeforeUnmount(() => {
 }
 
 .game-dialog-shell > header > div > span {
-    color: #a5683f;
-    font-size: 10px;
+    color: var(--app-primary);
+    font-size: 12px;
     letter-spacing: 0.16em;
 }
 
@@ -431,6 +438,7 @@ onBeforeUnmount(() => {
     font-family: "KaiTi", serif;
     font-size: clamp(1.8rem, 4vw, 2.7rem);
     font-weight: 500;
+    color: var(--app-text);
 }
 
 .game-dialog-mark {
@@ -440,8 +448,8 @@ onBeforeUnmount(() => {
     flex: 0 0 auto;
     place-items: center;
     border-radius: 19px;
-    color: #7d0911;
-    background: #f2ca6c;
+    color: var(--app-primary-ink);
+    background: var(--app-primary-soft);
     font-family: "KaiTi", serif;
     font-size: 30px;
 }
@@ -455,18 +463,18 @@ onBeforeUnmount(() => {
 .game-info > div {
     padding: 17px;
     border-radius: 16px;
-    background: #f8eee8;
+    background: var(--app-surface-2);
 }
 
 .game-info span,
 .game-config label > span {
-    color: #8a665b;
+    color: var(--app-muted);
     font-size: 12px;
 }
 
 .game-info p {
     margin: 8px 0 0;
-    color: #4f302b;
+    color: var(--app-text);
     line-height: 1.7;
 }
 
@@ -485,10 +493,10 @@ onBeforeUnmount(() => {
 .game-config textarea {
     min-height: 46px;
     padding: 11px 13px;
-    border: 1px solid #e4d5ce;
+    border: 1px solid var(--app-line-strong);
     border-radius: 12px;
-    color: #401c19;
-    background: #fff;
+    color: var(--app-text);
+    background: var(--app-surface-2);
 }
 
 .game-config textarea {
@@ -513,21 +521,22 @@ onBeforeUnmount(() => {
 
 .primary {
     border: 0;
-    color: #fff8df;
-    background: linear-gradient(135deg, #c62828, #8e0000);
+    color: var(--app-hero-text);
+    background: var(--app-primary);
+    box-shadow: 0 9px 20px color-mix(in srgb, var(--app-primary) 22%, transparent);
 }
 
 .ghost {
-    border: 1px solid rgba(142, 0, 0, 0.16);
-    color: #8e0000;
-    background: #fff;
+    border: 1px solid var(--app-line-strong);
+    color: var(--app-primary-ink);
+    background: var(--app-surface);
 }
 
 .game-result {
     padding: 20px;
-    border: 1px solid rgba(211, 47, 47, 0.12);
+    border: 1px solid var(--app-line);
     border-radius: 18px;
-    background: #fff;
+    background: var(--app-surface);
 }
 
 .game-result header {
@@ -538,10 +547,11 @@ onBeforeUnmount(() => {
 
 .game-result h3 {
     margin: 0;
+    color: var(--app-text);
 }
 
 .game-result header span {
-    color: #a5683f;
+    color: var(--app-primary);
     font-size: 12px;
 }
 
@@ -549,7 +559,7 @@ onBeforeUnmount(() => {
     max-height: 280px;
     margin: 14px 0 0;
     overflow: auto;
-    color: #583a34;
+    color: var(--app-text);
     line-height: 1.9;
     white-space: pre-wrap;
 }
@@ -563,11 +573,11 @@ onBeforeUnmount(() => {
     right: 24px;
     bottom: 22px;
     padding: 7px 12px;
-    border: 1px solid rgba(142, 0, 0, 0.18);
+    border: 1px solid var(--app-line-strong);
     border-radius: 999px;
-    color: #8e0000;
-    background: rgba(255, 255, 255, 0.94);
-    box-shadow: 0 8px 20px rgba(67, 24, 20, 0.15);
+    color: var(--app-primary-ink);
+    background: var(--app-surface);
+    box-shadow: 0 8px 20px var(--app-shadow);
     cursor: pointer;
 }
 

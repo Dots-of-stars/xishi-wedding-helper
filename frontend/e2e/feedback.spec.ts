@@ -46,6 +46,26 @@ test('member can submit feedback from the workspace', async ({ page }) => {
     });
 });
 
+test('feedback remains editable after the mobile drawer closes', async ({ page }) => {
+    await mockAuthenticatedProfile(page, {
+        memberId: 5,
+        username: 'sibling',
+        role: 'SIBLING',
+        displayName: '二哥'
+    });
+    await mockEmptyTasks(page);
+    await page.setViewportSize({ width: 375, height: 667 });
+
+    await page.goto('/dashboard/tasks');
+    await page.getByRole('button', { name: '打开导航菜单' }).click();
+    await page.getByRole('button', { name: '意见反馈' }).click();
+
+    const textarea = page.locator('.feedback-dialog textarea');
+    await expect(textarea).toBeVisible();
+    await textarea.fill('手机端可以正常输入反馈');
+    await expect(textarea).toHaveValue('手机端可以正常输入反馈');
+});
+
 test('host can review submitted feedback', async ({ page }) => {
     await mockAuthenticatedProfile(page, {
         memberId: 9,
@@ -69,6 +89,30 @@ test('host can review submitted feedback', async ({ page }) => {
 
     await page.goto('/dashboard/feedback');
 
-    await expect(page.getByRole('heading', { name: '用户反馈' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '用户反馈', level: 2 })).toBeVisible();
     await expect(page.getByText('礼金账本很好用')).toBeVisible();
+});
+
+test('host feedback navigation has one active menu item', async ({ page }) => {
+    await mockAuthenticatedProfile(page, {
+        memberId: 9,
+        username: 'host',
+        role: 'HOST',
+        displayName: '管理员'
+    });
+    await mockEmptyTasks(page);
+    await page.route('**/api/activity?limit=20', (route) => route.fulfill({
+        json: envelope([])
+    }));
+    await page.route('**/api/feedback?limit=50', (route) => route.fulfill({
+        json: envelope([])
+    }));
+
+    await page.goto('/dashboard/home');
+    await page.getByRole('link', { name: /用户反馈/ }).click();
+
+    await expect(page).toHaveURL(/\/dashboard\/feedback$/);
+    await expect(page.getByRole('heading', { name: '用户反馈', level: 2 })).toBeVisible();
+    await expect(page.locator('.vue-nav a.is-current')).toHaveCount(1);
+    await expect(page.locator('.vue-nav a.is-current')).toContainText('用户反馈');
 });

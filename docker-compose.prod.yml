@@ -40,6 +40,7 @@ services:
       REDIS_HEALTH_ENABLED: "true"
       SMS_PROVIDER: "http"
       SMS_DEV_MODE: "false"
+      SMS_EXPOSE_DEBUG_CODE: "false"
       SMS_HTTP_ENDPOINT: "${SMS_HTTP_ENDPOINT:?Set SMS_HTTP_ENDPOINT in .env}"
       SMS_HTTP_TOKEN: "${SMS_HTTP_TOKEN:?Set SMS_HTTP_TOKEN in .env}"
     logging: *default-logging

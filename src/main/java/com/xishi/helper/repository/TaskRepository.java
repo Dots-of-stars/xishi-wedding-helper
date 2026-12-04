@@ -12,8 +12,6 @@ import java.util.List;
 public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findByOwnerMemberId(Long ownerMemberId);
 
-    List<Task> findByStatus(String status);
-
     List<Task> findByOwnerMemberIdAndStatus(Long ownerMemberId, String status);
 
     Page<Task> findByOwnerMemberId(Long ownerMemberId, Pageable pageable);

@@ -12,13 +12,33 @@ html {
 
 body {
     font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    background: linear-gradient(165deg, #e4232c 0%, #c1121f 55%, #9c0d18 100%);
     min-height: 100vh;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
+    min-height: 100dvh;
+    padding: 0;
+    color: #3b252d;
+    background:
+        radial-gradient(circle at 50% -5%, #fff 0%, transparent 34rem),
+        linear-gradient(155deg, #f7f2ff, #fff3f7 52%, #edf5ff);
+    overflow-x: hidden;
+}
+
+#app {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+body.dashboard-body {
+    display: block;
+    min-height: 100dvh;
+    padding: 0;
+    overflow-x: hidden;
+    color: #312428;
+    background: #eef4fb;
+}
+
+body.dashboard-body #app {
+    width: 100%;
+    min-height: 100dvh;
 }
 
 .container {
@@ -264,6 +284,12 @@ body.chat-body {
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
+}
+
+.dialog-close::before {
+    position: absolute;
+    inset: -5px;
+    content: "";
 }
 
 .login-icon {
@@ -2128,8 +2154,9 @@ body.home-body {
     padding: 0;
     overflow-x: hidden;
     background:
-        radial-gradient(circle at 50% -8%, #cf3434 0%, #a50f19 31%, #79050d 62%, #4d0208 100%);
-    color: #fce4b6;
+        radial-gradient(circle at 50% -5%, #fff 0%, transparent 34rem),
+        linear-gradient(155deg, #f7f2ff, #fff3f7 52%, #edf5ff);
+    color: #3b252d;
     font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
@@ -2858,6 +2885,7 @@ body.has-particle-background .admin-content {
 }
 
 .auth-tab {
+    min-height: 48px;
     padding: 9px 7px;
     border: none;
     border-radius: 9px;
@@ -3070,10 +3098,11 @@ body.welcome-body {
     min-height: 100vh;
     min-height: 100svh;
     padding: 0;
-    overflow: hidden;
+    overflow-x: hidden;
     background:
-        radial-gradient(circle at 50% -4%, #d33a36 0%, #a50f19 35%, #72050e 68%, #3e0106 100%);
-    color: #fce4b6;
+        radial-gradient(circle at 50% -5%, #fff 0%, transparent 34rem),
+        linear-gradient(155deg, #f7f2ff, #fff3f7 52%, #edf5ff);
+    color: #3b252d;
     font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     opacity: 1;
     transition: opacity 0.58s ease, filter 0.58s ease, transform 0.58s ease;

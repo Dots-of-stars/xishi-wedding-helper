@@ -11,6 +11,7 @@ test('welcome enters role selection without a full document reload', async ({ pa
     await page.locator('.welcome-ai-fab').click({ force: true });
     await expect(page.getByRole('button', { name: '婚礼当天流程怎么安排？' })).toBeVisible();
     await page.locator('.welcome-chat-close').click();
+    await expect(page.locator('#welcome-chat-panel')).toHaveCount(0);
 
     await page.locator('.joy-gate').click({ force: true });
 
@@ -28,5 +29,5 @@ test('unauthenticated dashboard returns to role selection', async ({ page }) => 
     await page.goto('/dashboard');
 
     await expect(page).toHaveURL(/\/select-role\?redirect=/);
-    await expect(page.locator('.home-title')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '欢迎囍归' })).toBeVisible();
 });

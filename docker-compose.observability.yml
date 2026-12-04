@@ -5,6 +5,11 @@ x-logging: &default-logging
     max-file: "3"
 
 services:
+  app:
+    environment:
+      MANAGEMENT_ENDPOINTS: "health,info,prometheus"
+      PROMETHEUS_PUBLIC: "true"
+
   redis-exporter:
     image: oliver006/redis_exporter:v1.66.0
     restart: unless-stopped

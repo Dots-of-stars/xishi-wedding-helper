@@ -25,6 +25,6 @@ test('family timeline loads recent events', async ({ page }) => {
 
     await page.goto('/dashboard/activity');
 
-    await expect(page.getByRole('heading', { name: '家庭动态' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '家庭动态', level: 2 })).toBeVisible();
     await expect(page.getByText('完成了任务「买喜糖」')).toBeVisible();
 });

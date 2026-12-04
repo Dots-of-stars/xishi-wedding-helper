@@ -89,11 +89,10 @@ public class AuthController {
         if (memberRepository.existsByName(displayName)) {
             throw new BusinessException(409, "显示姓名已被使用");
         }
+        smsVerificationService.verifyCode(phone, SmsPurpose.REGISTER, request.smsCode());
         if (memberRepository.existsByPhone(phone)) {
             throw new BusinessException(409, "该手机号已绑定账号");
         }
-
-        smsVerificationService.verifyCode(phone, SmsPurpose.REGISTER, request.smsCode());
 
         Member member = new Member();
         member.setUsername(username);
@@ -121,7 +120,10 @@ public class AuthController {
         String username = normalizeUsername(request.username());
         rateLimitService.checkLogin(clientIpResolver.resolve(httpRequest), username);
         Member member = memberRepository.findByUsername(username)
-                .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPassword()))
+                .filter(candidate -> passwordEncoder.matches(
+                        request.password(),
+                        candidate.getPassword()
+                ))
                 .orElseThrow(() -> new BusinessException(401, "账号或密码不正确"));
         AuthSessionResult session = authTokenService.createSession(member);
         return authCookieService.withRefreshCookie(ResponseEntity.ok(), session);

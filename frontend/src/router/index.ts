@@ -33,7 +33,15 @@ export const router = createRouter({
             children: [
                 {
                     path: '',
-                    redirect: '/dashboard/tasks'
+                    redirect: '/dashboard/home'
+                },
+                {
+                    path: 'home',
+                    name: 'home',
+                    component: () => import('../components/dashboard/HomeDashboard.vue'),
+                    meta: {
+                        title: '囍事帮 · 今日筹备'
+                    }
                 },
                 {
                     path: 'tasks',

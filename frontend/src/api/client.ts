@@ -51,7 +51,22 @@ async function parseResponse<T>(response: Response): Promise<T> {
         try {
             body = JSON.parse(text);
         } catch {
-            throw new ApiError('服务器返回了无法解析的数据', response.status);
+            if (!response.ok && response.status >= 500) {
+                throw new ApiError(
+                    '服务暂时不可用，请稍后重试',
+                    response.status
+                );
+            }
+            if (!response.ok) {
+                throw new ApiError(
+                    `请求失败（HTTP ${response.status}）`,
+                    response.status
+                );
+            }
+            throw new ApiError(
+                '服务入口返回了异常页面，请刷新后重试',
+                response.status
+            );
         }
     }
 
