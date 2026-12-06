@@ -45,6 +45,7 @@ services:
       JWT_REFRESH_COOKIE_SECURE: "${JWT_REFRESH_COOKIE_SECURE:-false}"
       DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
       CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost}"
+      CORS_ALLOWED_ORIGIN_PATTERNS: "${CORS_ALLOWED_ORIGIN_PATTERNS:-https://*.cpolar.top,http://localhost:*,http://127.0.0.1:*}"
       # Base compose routes every request through the local trusted Nginx proxy.
       RATE_LIMIT_TRUST_FORWARDED_HEADERS: "true"
       RATE_LIMIT_STORE: "${RATE_LIMIT_STORE:-memory}"
