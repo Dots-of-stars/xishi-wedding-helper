@@ -55,10 +55,23 @@ export async function mockAuthenticatedProfile(
     await page.route('**/api/auth/session', (route) => route.fulfill({
         json: envelope(sessionProfile)
     }));
+    await page.route('**/api/public/couple', (route) => route.fulfill({
+        json: envelope({
+            groomName: '新郎',
+            brideName: '新娘'
+        })
+    }));
+    await page.route(/\/api\/tasks\/count(?:\?.*)?$/, (route) => route.fulfill({
+        json: envelope({ count: 0 })
+    }));
 }
 
 export async function mockEmptyTasks(page: Page): Promise<void> {
-    await page.route('**/api/tasks', (route) => {
+    await page.route(/\/api\/tasks(?:\/count)?(?:\?.*)?$/, (route) => {
+        const path = new URL(route.request().url()).pathname;
+        if (path.endsWith('/count')) {
+            return route.fulfill({ json: envelope({ count: 0 }) });
+        }
         if (route.request().method() === 'GET') {
             return route.fulfill({ json: envelope([]) });
         }

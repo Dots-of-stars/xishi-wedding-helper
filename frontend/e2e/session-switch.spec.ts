@@ -49,6 +49,9 @@ test('switching accounts resets workspace without a browser refresh', async ({ p
     await page.route('**/api/auth/logout', (route) => route.fulfill({
         json: envelope({ message: '已退出登录' })
     }));
+    await page.route(/\/api\/tasks\/count(?:\?.*)?$/, (route) => route.fulfill({
+        json: envelope({ count: currentRole === 'BRIDE' ? 0 : 1 })
+    }));
 
     await page.goto('/select-role');
     await page.locator('button[data-role="GROOM"]').click();

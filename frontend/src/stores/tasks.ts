@@ -1,6 +1,11 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import { createTask, getTasks, updateTaskStatus } from '../api/tasks';
+import {
+    createTask,
+    getTaskCount,
+    getTasks,
+    updateTaskStatus
+} from '../api/tasks';
 import type { CreateTaskPayload } from '../api/tasks';
 import type { TaskItem } from '../types/api';
 
@@ -12,6 +17,7 @@ function normalizeStatus(status: string | null | undefined): string {
 
 export const useTaskStore = defineStore('tasks', () => {
     const tasks = ref<TaskItem[]>([]);
+    const serverCount = ref(0);
     const filter = ref<TaskFilter>('ALL');
     const loading = ref(false);
     const error = ref('');
@@ -22,8 +28,8 @@ export const useTaskStore = defineStore('tasks', () => {
         const done = tasks.value.filter((task) => normalizeStatus(task.status) === 'DONE').length;
         const doing = tasks.value.filter((task) => normalizeStatus(task.status) === 'DOING').length;
         return {
-            total: tasks.value.length,
-            pending: tasks.value.length - done - doing,
+            total: Math.max(serverCount.value, tasks.value.length),
+            pending: Math.max(serverCount.value, tasks.value.length) - done - doing,
             doing,
             done
         };
@@ -71,6 +77,16 @@ export const useTaskStore = defineStore('tasks', () => {
             if (sequence === requestSequence) {
                 tasks.value = result;
             }
+            try {
+                const count = await getTaskCount();
+                if (sequence === requestSequence) {
+                    serverCount.value = count.count;
+                }
+            } catch {
+                if (sequence === requestSequence) {
+                    serverCount.value = result.length;
+                }
+            }
         } catch (loadError) {
             if (sequence === requestSequence) {
                 error.value = loadError instanceof Error
@@ -87,6 +103,7 @@ export const useTaskStore = defineStore('tasks', () => {
     async function add(payload: CreateTaskPayload): Promise<void> {
         const task = await createTask(payload);
         tasks.value = [task, ...tasks.value];
+        serverCount.value += 1;
     }
 
     async function complete(task: TaskItem): Promise<void> {
@@ -119,6 +136,7 @@ export const useTaskStore = defineStore('tasks', () => {
     function reset(): void {
         requestSequence += 1;
         tasks.value = [];
+        serverCount.value = 0;
         filter.value = 'ALL';
         loading.value = false;
         error.value = '';
@@ -127,6 +145,7 @@ export const useTaskStore = defineStore('tasks', () => {
 
     return {
         tasks,
+        serverCount,
         filter,
         loading,
         error,

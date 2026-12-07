@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import { getTasks, updateTaskStatus } from '../api/tasks';
+import { getTaskCount, getTasks, updateTaskStatus } from '../api/tasks';
 import { useTaskStore } from '../stores/tasks';
 import type { TaskItem } from '../types/api';
 
 vi.mock('../api/tasks', () => ({
     getTasks: vi.fn(),
+    getTaskCount: vi.fn(),
     createTask: vi.fn(),
     updateTaskStatus: vi.fn()
 }));
@@ -21,6 +22,7 @@ describe('task store', () => {
     beforeEach(() => {
         setActivePinia(createPinia());
         vi.mocked(getTasks).mockResolvedValue([todo]);
+        vi.mocked(getTaskCount).mockResolvedValue({ count: 1 });
         vi.mocked(updateTaskStatus).mockReset();
     });
 
@@ -48,5 +50,16 @@ describe('task store', () => {
 
         expect(store.tasks[0].status).toBe('TODO');
         expect(store.stats.pending).toBe(1);
+    });
+
+    it('uses the server total instead of the loaded array length', async () => {
+        vi.mocked(getTaskCount).mockResolvedValue({ count: 25 });
+        const store = useTaskStore();
+
+        await store.load();
+
+        expect(store.tasks).toHaveLength(1);
+        expect(store.serverCount).toBe(25);
+        expect(store.stats.total).toBe(25);
     });
 });

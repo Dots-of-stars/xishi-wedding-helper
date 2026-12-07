@@ -38,7 +38,7 @@ npm run test:coverage
 当前结果：
 
 - 14 个测试文件。
-- 23 个测试通过。
+- 24 个测试通过。
 - API / Store / Composable / Utils 行覆盖率 68.57%。
 
 测试重点：

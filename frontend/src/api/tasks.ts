@@ -10,6 +10,10 @@ export function getTasks(): Promise<TaskItem[]> {
     return request('/api/tasks');
 }
 
+export function getTaskCount(): Promise<{ count: number }> {
+    return request('/api/tasks/count');
+}
+
 export function createTask(payload: CreateTaskPayload): Promise<TaskItem> {
     return request('/api/tasks', {
         method: 'POST',
